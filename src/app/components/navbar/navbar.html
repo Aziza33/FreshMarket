@@ -179,6 +179,17 @@
                     Administration
                   </a>
 
+                } @else {
+
+                  <a
+                    routerLink="/cart"
+                    class="dropdown-link"
+                    (click)="closeMenu()"
+                  >
+                    <i class="bi bi-bag"></i>
+                    Mon panier ({{ cartCount() }})
+                  </a>
+
                 }
 
                 <a
@@ -222,23 +233,35 @@
 
         }
 
-        <!-- PANIER -->
+        <!-- PANIER DYNAMIQUE -->
 
         @if (!isAdmin()) {
 
-          <button
-            type="button"
+          <a
+            routerLink="/cart"
             class="action-link cart-button"
-            aria-label="Panier, bientôt disponible"
-            disabled
+            (click)="closeMenu()"
+            [attr.aria-label]="
+              'Panier : ' + cartCount() + ' références'
+            "
           >
+
             <span class="cart-icon">
+
               <i class="bi bi-bag"></i>
-              <span class="cart-count">0</span>
+
+              <span
+                class="cart-count"
+                aria-live="polite"
+              >
+                {{ cartCount() }}
+              </span>
+
             </span>
 
             <span>Panier</span>
-          </button>
+
+          </a>
 
         }
 

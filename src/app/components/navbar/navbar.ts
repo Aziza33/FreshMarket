@@ -14,8 +14,10 @@ import {
 } from '@angular/router';
 
 import { FormsModule } from '@angular/forms';
+
 import { AuthService } from '../../services/auth';
 import { CategoryService } from '../../services/category';
+import { CartService } from '../../services/cart';
 
 @Component({
   selector: 'app-navbar',
@@ -33,8 +35,14 @@ export class Navbar implements OnInit {
 
   private readonly router = inject(Router);
   private readonly categoryService = inject(CategoryService);
+  private readonly cartService = inject(CartService);
 
   readonly authService = inject(AuthService);
+
+  // PANIER
+
+  readonly cartCount = this.cartService.totalProducts;
+  readonly cartTotal = this.cartService.totalPrice;
 
   // RECHERCHE
 
@@ -53,11 +61,7 @@ export class Navbar implements OnInit {
 
   // CATEGORIES DYNAMIQUES
 
-  // Utiliser directement le signal partagé du service
-  // La Navbar se met à jour automatiquement après un CRUD
   readonly categories = this.categoryService.categories;
-
-  // Gérer une éventuelle erreur de chargement
   readonly categoriesError = signal('');
 
   // INITIALES DE L'UTILISATEUR
@@ -81,7 +85,6 @@ export class Navbar implements OnInit {
 
   ngOnInit(): void {
 
-    // Charger les catégories au démarrage de l'application
     this.loadCategories();
 
   }
@@ -94,7 +97,6 @@ export class Navbar implements OnInit {
 
     this.categoryService.getCategories().subscribe({
 
-      // Le service alimente directement le signal partagé
       error: () => {
 
         this.categoriesError.set(
@@ -140,7 +142,8 @@ export class Navbar implements OnInit {
 
   }
 
-  // Fermer le menu en cliquant à l'extérieur
+  // FERMER LE MENU EN CLIQUANT A L'EXTERIEUR
+
   @HostListener('document:click')
   onDocumentClick(): void {
 
@@ -148,7 +151,8 @@ export class Navbar implements OnInit {
 
   }
 
-  // Fermer les menus avec Echap
+  // FERMER LES MENUS AVEC ECHAP
+
   @HostListener('document:keydown.escape')
   onEscape(): void {
 
@@ -181,4 +185,5 @@ export class Navbar implements OnInit {
     this.router.navigate(['/']);
 
   }
+
 }

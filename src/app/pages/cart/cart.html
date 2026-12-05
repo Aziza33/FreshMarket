@@ -1,0 +1,510 @@
+<section class="cart-page">
+
+  <div class="cart-container">
+
+    <!-- FIL D'ARIANE -->
+
+    <nav
+      class="cart-breadcrumb"
+      aria-label="Fil d'Ariane"
+    >
+
+      <a routerLink="/">Accueil</a>
+
+      <i class="bi bi-chevron-right"></i>
+
+      <span aria-current="page">Mon panier</span>
+
+    </nav>
+
+    <!-- EN-TETE -->
+
+    <div class="cart-heading">
+
+      <div>
+
+        <span class="eyebrow">
+
+          DU PRODUCTEUR À VOTRE TABLE
+
+        </span>
+
+        <h1>Mon panier</h1>
+
+        <p>
+
+          Retrouvez votre sélection de produits frais.
+
+        </p>
+
+      </div>
+
+      <a
+        routerLink="/products"
+        class="continue-link"
+      >
+
+        <i class="bi bi-arrow-left"></i>
+
+        Continuer mes achats
+
+      </a>
+
+    </div>
+
+    <!-- PANIER VIDE -->
+
+    @if (isEmpty()) {
+
+      <div class="empty-cart">
+
+        <div class="empty-icon">
+
+          <i class="bi bi-bag"></i>
+
+        </div>
+
+        <h2>Votre panier est vide</h2>
+
+        <p>
+
+          Faites le plein de fraîcheur et découvrez
+          notre sélection de produits.
+
+        </p>
+
+        <a
+          routerLink="/products"
+          class="cart-primary"
+        >
+
+          Découvrir le marché
+
+          <i class="bi bi-arrow-right"></i>
+
+        </a>
+
+      </div>
+
+    } @else {
+
+      <div class="cart-layout">
+
+        <!-- ARTICLES -->
+
+        <div class="cart-products">
+
+          <div class="cart-products-heading">
+
+            <div>
+
+              <h2>Votre sélection</h2>
+
+              <span class="product-count">
+
+                {{ totalProducts() }} référence(s)
+
+              </span>
+
+            </div>
+
+            <button
+              type="button"
+              class="clear-button"
+              (click)="requestClearCart()"
+            >
+
+              <i class="bi bi-trash3"></i>
+
+              Vider le panier
+
+            </button>
+
+          </div>
+
+          <!-- LISTE DES ARTICLES -->
+
+          @for (item of items(); track item.product.id) {
+
+            <article class="cart-item">
+
+              <!-- IMAGE -->
+
+              <a
+                [routerLink]="[
+                  '/products',
+                  item.product.id
+                ]"
+                class="cart-image-link"
+              >
+
+                <img
+                  [src]="item.product.image"
+                  [alt]="item.product.name"
+                  class="cart-image"
+                  loading="lazy"
+                />
+
+              </a>
+
+              <!-- INFORMATIONS -->
+
+              <div class="item-info">
+
+                <span class="item-category">
+
+                  {{ item.product.category }}
+
+                </span>
+
+                <a
+                  [routerLink]="[
+                    '/products',
+                    item.product.id
+                  ]"
+                  class="item-name"
+                >
+
+                  {{ item.product.name }}
+
+                </a>
+
+                <span class="item-origin">
+
+                  <i class="bi bi-geo-alt"></i>
+
+                  {{ item.product.origin }}
+
+                </span>
+
+                <div class="item-price">
+
+                  @if (hasPromotion(item.product)) {
+
+                    <span class="original-price">
+
+                      {{ item.product.price
+                        | currency:'EUR':'symbol':'1.2-2':'fr-FR' }}
+
+                    </span>
+
+                  }
+
+                  <span
+                    [class.promotion-price]="
+                      hasPromotion(item.product)
+                    "
+                  >
+
+                    {{ getDiscountedPrice(item.product)
+                      | currency:'EUR':'symbol':'1.2-2':'fr-FR' }}
+
+                    / {{ getShortUnitLabel(item.product.unit) }}
+
+                  </span>
+
+                </div>
+
+                @if (item.product.organic) {
+
+                  <span class="organic-label">
+
+                    <i class="bi bi-flower1"></i>
+
+                    Bio
+
+                  </span>
+
+                }
+
+              </div>
+
+              <!-- QUANTITE -->
+
+              <div class="quantity-section">
+
+                <div
+                  class="quantity-control"
+                  role="group"
+                  [attr.aria-label]="
+                    'Quantité de ' + item.product.name
+                  "
+                >
+
+                  <button
+                    type="button"
+                    [disabled]="item.quantity <= 1"
+                    [attr.aria-label]="
+                      'Diminuer la quantité de ' +
+                      item.product.name
+                    "
+                    (click)="decreaseQuantity(item.product.id)"
+                  >
+
+                    <i class="bi bi-dash-lg"></i>
+
+                  </button>
+
+                  <span aria-live="polite">
+
+                    {{ item.quantity }}
+
+                  </span>
+
+                  <button
+                    type="button"
+                    [disabled]="
+                      item.quantity >= Math.floor(item.product.stock) ||
+                      !item.product.available
+                    "
+                    [attr.aria-label]="
+                      'Augmenter la quantité de ' +
+                      item.product.name
+                    "
+                    (click)="increaseQuantity(item.product.id)"
+                  >
+
+                    <i class="bi bi-plus-lg"></i>
+
+                  </button>
+
+                </div>
+
+                <small class="quantity-unit">
+
+                  {{ getShortUnitLabel(item.product.unit) }}
+
+                </small>
+
+              </div>
+
+              <!-- SOUS-TOTAL -->
+
+              <strong class="item-total">
+
+                {{ getTotalPrice(
+                    item.product,
+                    item.quantity
+                  )
+                  | currency:'EUR':'symbol':'1.2-2':'fr-FR' }}
+
+              </strong>
+
+              <!-- SUPPRESSION -->
+
+              <button
+                type="button"
+                class="remove-button"
+                [attr.aria-label]="
+                  'Supprimer ' + item.product.name
+                "
+                title="Supprimer cet article"
+                (click)="removeItem(item.product.id)"
+              >
+
+                <i class="bi bi-trash3"></i>
+
+              </button>
+
+            </article>
+
+          }
+
+          @if (message()) {
+
+            <p class="cart-message" role="status">
+
+              {{ message() }}
+
+            </p>
+
+          }
+
+        </div>
+
+        <!-- RECAPITULATIF -->
+
+        <aside class="cart-summary">
+
+          <h2>Récapitulatif</h2>
+
+          <div class="summary-row">
+
+            <span>Produits différents</span>
+
+            <strong>{{ totalProducts() }}</strong>
+
+          </div>
+
+          <div class="summary-row">
+
+            <span>Sous-total</span>
+
+            <strong>
+
+              {{ totalPrice()
+                | currency:'EUR':'symbol':'1.2-2':'fr-FR' }}
+
+            </strong>
+
+          </div>
+
+          @if (totalSavings() > 0) {
+
+            <div class="savings-box">
+
+              <i class="bi bi-tag"></i>
+
+              <span>
+
+                Vous économisez
+
+                <strong>
+
+                  {{ totalSavings()
+                    | currency:'EUR':'symbol':'1.2-2':'fr-FR' }}
+
+                </strong>
+
+              </span>
+
+            </div>
+
+          }
+
+          <div class="summary-row">
+
+            <span>Livraison</span>
+
+            <span>À définir</span>
+
+          </div>
+
+          <div class="summary-total">
+
+            <span>Total hors livraison</span>
+
+            <strong>
+
+              {{ totalPrice()
+                | currency:'EUR':'symbol':'1.2-2':'fr-FR' }}
+
+            </strong>
+
+          </div>
+
+          <button
+            type="button"
+            class="cart-primary checkout-button"
+            disabled
+          >
+
+            Passer commande
+
+            <i class="bi bi-arrow-right"></i>
+
+          </button>
+
+          <small class="checkout-notice">
+
+            La commande sera prochainement disponible.
+
+          </small>
+
+          <div class="cart-benefits">
+
+            <div>
+
+              <i class="bi bi-flower1"></i>
+
+              Produits sélectionnés avec soin
+
+            </div>
+
+            <div>
+
+              <i class="bi bi-basket2"></i>
+
+              Fraîcheur et qualité
+
+            </div>
+
+            <div>
+
+              <i class="bi bi-heart"></i>
+
+              Soutien aux producteurs
+
+            </div>
+
+          </div>
+
+        </aside>
+
+      </div>
+
+    }
+
+  </div>
+
+  <!-- CONFIRMATION VIDAGE -->
+
+  @if (showClearConfirmation()) {
+
+    <div class="confirmation-overlay">
+
+      <section
+        class="confirmation-dialog"
+        role="dialog"
+        aria-labelledby="clear-cart-title"
+      >
+
+        <div class="confirmation-icon">
+
+          <i class="bi bi-trash3"></i>
+
+        </div>
+
+        <h2 id="clear-cart-title">
+
+          Vider votre panier ?
+
+        </h2>
+
+        <p>
+
+          Tous les articles seront supprimés de votre panier.
+
+        </p>
+
+        <div class="confirmation-actions">
+
+          <button
+            type="button"
+            class="cancel-button"
+            (click)="cancelClearCart()"
+          >
+
+            Annuler
+
+          </button>
+
+          <button
+            type="button"
+            class="confirm-button"
+            (click)="clearCart()"
+          >
+
+            Vider le panier
+
+          </button>
+
+        </div>
+
+      </section>
+
+    </div>
+
+  }
+
+</section>

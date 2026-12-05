@@ -2,13 +2,16 @@ import {
   Component,
   computed,
   input,
-  output
+  output,
+  inject,
+  signal
 } from '@angular/core';
 
 import { CurrencyPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 
 import { Product } from '../../models/product';
+import { CartService } from '../../services/cart';
 
 import {
   canPurchase,
@@ -31,41 +34,97 @@ import {
 })
 export class ProductCard {
 
+  // INJECTION DU SERVICE
+
+  private readonly cartService = inject(CartService);
+
+  // INPUT ET OUTPUT
+
   readonly product = input.required<Product>();
 
   readonly addToCart = output<Product>();
 
-  // Vérifier la promotion
+  // MESSAGE
+
+  readonly cartMessage = signal('');
+
+  // VERIFIER LA PROMOTION
 
   readonly hasPromotion = computed(
     () => hasPromotion(this.product())
   );
 
-  // Récupérer le prix de vente
+  // RECUPERER LE PRIX DE VENTE
 
   readonly discountedPrice = computed(
     () => getDiscountedPrice(this.product())
   );
 
-  // Vérifier la disponibilité
+  // VERIFIER LA DISPONIBILITE
 
   readonly canPurchase = computed(
     () => canPurchase(this.product())
   );
 
-  // Récupérer l'unité de vente
+  // RECUPERER L'UNITE DE VENTE
 
   readonly unitLabel = computed(
     () => getUnitLabel(this.product().unit)
   );
 
-  // Ajouter au panier
+  // QUANTITE DEJA DANS LE PANIER
+
+  readonly quantityInCart = computed(
+    () => this.cartService.getQuantity(
+      this.product().id
+    )
+  );
+
+  // STOCK RESTANT
+
+  readonly remainingStock = computed(
+    () => this.cartService.getRemainingStock(
+      this.product()
+    )
+  );
+
+  // VERIFIER SI L'AJOUT EST POSSIBLE
+
+  readonly canAddToCart = computed(
+    () =>
+      this.canPurchase() &&
+      this.remainingStock() > 0
+  );
+
+  // AJOUTER AU PANIER
 
   handleAddToCart(): void {
 
-    if (this.canPurchase()) {
+    if (!this.canAddToCart()) {
+
+      this.cartMessage.set(
+        'Stock disponible atteint.'
+      );
+
+      return;
+
+    }
+
+    const added = this.cartService.addToCart(
+      this.product()
+    );
+
+    if (added) {
+
+      this.cartMessage.set('Ajouté au panier');
 
       this.addToCart.emit(this.product());
+
+    } else {
+
+      this.cartMessage.set(
+        'Impossible d’ajouter ce produit.'
+      );
 
     }
 
