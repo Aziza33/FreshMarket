@@ -74,7 +74,7 @@ Entièrement conçue et développée individuellement dans le cadre de mon Mast�
 - Persistance du panier avec LocalStorage.
 - Préparation du parcours de commande.
 
-La gestion du panier s'appuiera sur un service Angular dédié et les Signals afin de garantir la synchronisation des données entre les différents composants.
+La gestion du panier s'appuie sur un service Angular dédié et les Signals afin de garantir la synchronisation des données entre les différents composants.
 
 ### Espace administrateur
 

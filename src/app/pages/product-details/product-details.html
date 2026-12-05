@@ -12,7 +12,6 @@
 
 }
 
-
 <!-- ERREUR -->
 
 @else if (error()) {
@@ -38,7 +37,6 @@
 
 }
 
-
 <!-- FICHE PRODUIT -->
 
 @else if (product(); as item) {
@@ -46,7 +44,6 @@
   <section class="product-details-section">
 
     <div class="container">
-
 
       <!-- FIL D'ARIANE -->
 
@@ -82,9 +79,7 @@
 
       </nav>
 
-
       <div class="product-layout">
-
 
         <!-- PHOTOGRAPHIE -->
 
@@ -98,9 +93,6 @@
               class="product-image"
               fetchpriority="high"
             />
-
-
-            <!-- BADGES -->
 
             <div class="product-badges">
 
@@ -130,19 +122,15 @@
 
           </div>
 
-
           <div class="gallery-caption">
 
             <i class="bi bi-flower1"></i>
 
-            <span>
-              Le goût des choses vraies.
-            </span>
+            <span>Le goût des choses vraies.</span>
 
           </div>
 
         </div>
-
 
         <!-- INFORMATIONS PRINCIPALES -->
 
@@ -158,13 +146,7 @@
 
           </a>
 
-
-          <!-- NOM -->
-
           <h1>{{ item.name }}</h1>
-
-
-          <!-- ORIGINE -->
 
           <div class="product-origin">
 
@@ -174,15 +156,11 @@
 
           </div>
 
-
-          <!-- DESCRIPTION -->
-
           <p class="product-description">
 
             {{ item.description }}
 
           </p>
-
 
           <!-- PRIX -->
 
@@ -208,7 +186,6 @@
 
             }
 
-
             <div class="current-price-row">
 
               <span
@@ -229,7 +206,6 @@
             </div>
 
           </div>
-
 
           <!-- DISPONIBILITE -->
 
@@ -269,7 +245,6 @@
 
           </div>
 
-
           <!-- QUANTITE ET PANIER -->
 
           <div class="purchase-section">
@@ -279,7 +254,6 @@
               Quantité ({{ unitLabel() }})
 
             </span>
-
 
             <div class="purchase-controls">
 
@@ -292,7 +266,10 @@
                 <button
                   type="button"
                   (click)="decreaseQuantity()"
-                  [disabled]="!canPurchase() || quantity() <= 1"
+                  [disabled]="
+                    maxQuantity() === 0 ||
+                    quantity() <= 1
+                  "
                   aria-label="Diminuer la quantité"
                 >
 
@@ -302,7 +279,7 @@
 
                 <span aria-live="polite">
 
-                  {{ canPurchase() ? quantity() : 0 }}
+                  {{ maxQuantity() > 0 ? quantity() : 0 }}
 
                 </span>
 
@@ -322,20 +299,24 @@
 
               </div>
 
-
-              <!-- PANIER A CONNECTER -->
+              <!-- AJOUTER AU PANIER -->
 
               <button
                 type="button"
                 class="purchase-button"
-                disabled
+                [disabled]="!canAddToCart()"
+                (click)="addToCart()"
               >
 
                 <i class="bi bi-basket2"></i>
 
-                @if (canPurchase()) {
+                @if (canAddToCart()) {
 
                   Ajouter — {{ totalPrice() | currency:'EUR' }}
+
+                } @else if (maxQuantity() === 0 && canPurchase()) {
+
+                  Stock atteint
 
                 } @else {
 
@@ -347,18 +328,60 @@
 
             </div>
 
-            @if (canPurchase()) {
+            <!-- QUANTITE DANS LE PANIER -->
 
-              <small class="cart-notice">
+            @if (quantityInCart() > 0) {
 
-                Le panier sera prochainement disponible.
+              <small class="cart-notice text-success">
+
+                <i class="bi bi-bag-check"></i>
+
+                {{ quantityInCart() }} {{ unitLabel() }}
+                dans votre panier
 
               </small>
 
             }
 
-          </div>
+            <!-- MESSAGE DE CONFIRMATION -->
 
+            @if (cartMessage()) {
+
+              <div
+                class="alert mt-3"
+                [class.alert-success]="cartSuccess()"
+                [class.alert-warning]="!cartSuccess()"
+                role="status"
+              >
+
+                <i
+                  class="bi"
+                  [class.bi-check-circle]="cartSuccess()"
+                  [class.bi-exclamation-circle]="!cartSuccess()"
+                ></i>
+
+                {{ cartMessage() }}
+
+                @if (cartSuccess()) {
+
+                  <a
+                    routerLink="/cart"
+                    class="alert-link d-block mt-2"
+                  >
+
+                    Voir mon panier
+
+                    <i class="bi bi-arrow-right"></i>
+
+                  </a>
+
+                }
+
+              </div>
+
+            }
+
+          </div>
 
           <!-- INFORMATIONS PRODUCTEUR -->
 
@@ -388,7 +411,6 @@
 
       </div>
 
-
       <!-- CARACTERISTIQUES -->
 
       <section class="product-characteristics">
@@ -408,7 +430,6 @@
 
         </p>
 
-
         <dl class="characteristics-grid">
 
           <div class="characteristic-item">
@@ -425,7 +446,6 @@
 
           </div>
 
-
           <div class="characteristic-item">
 
             <i class="bi bi-person"></i>
@@ -440,7 +460,6 @@
 
           </div>
 
-
           <div class="characteristic-item">
 
             <i class="bi bi-flower1"></i>
@@ -451,14 +470,15 @@
 
               <dd>
 
-                {{ item.organic ? 'Biologique' : 'Non labellisé bio' }}
+                {{ item.organic
+                  ? 'Biologique'
+                  : 'Non labellisé bio' }}
 
               </dd>
 
             </div>
 
           </div>
-
 
           <div class="characteristic-item">
 
@@ -474,7 +494,6 @@
 
           </div>
 
-
           <div class="characteristic-item">
 
             <i class="bi bi-box-seam"></i>
@@ -489,7 +508,6 @@
 
           </div>
 
-
           <div class="characteristic-item">
 
             <i class="bi bi-check-circle"></i>
@@ -500,7 +518,9 @@
 
               <dd>
 
-                {{ canPurchase() ? 'En stock' : 'Indisponible' }}
+                {{ canPurchase()
+                  ? 'En stock'
+                  : 'Indisponible' }}
 
               </dd>
 
@@ -511,7 +531,6 @@
         </dl>
 
       </section>
-
 
       <!-- RETOUR AU CATALOGUE -->
 

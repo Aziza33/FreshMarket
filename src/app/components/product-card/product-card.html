@@ -18,7 +18,6 @@
 
     </a>
 
-
     <!-- BADGES -->
 
     <div class="product-badges">
@@ -47,7 +46,6 @@
 
     </div>
 
-
     <!-- INDISPONIBILITE -->
 
     @if (!canPurchase()) {
@@ -73,7 +71,6 @@
     }
 
   </div>
-
 
   <!-- INFORMATIONS -->
 
@@ -103,7 +100,6 @@
 
     </div>
 
-
     <!-- PRIX ET ACHAT -->
 
     <div class="product-bottom">
@@ -116,7 +112,8 @@
 
             <span class="original-price">
 
-              {{ product().price | currency:'EUR':'symbol':'1.2-2':'fr-FR' }}
+              {{ product().price
+                | currency:'EUR':'symbol':'1.2-2':'fr-FR' }}
 
             </span>
 
@@ -129,7 +126,8 @@
           [class.discounted-price]="hasPromotion()"
         >
 
-          {{ discountedPrice() | currency:'EUR':'symbol':'1.2-2':'fr-FR' }}
+          {{ discountedPrice()
+            | currency:'EUR':'symbol':'1.2-2':'fr-FR' }}
 
         </span>
 
@@ -141,21 +139,30 @@
 
       </div>
 
-
       <!-- BOUTON PANIER -->
 
       <button
         type="button"
         class="add-to-cart-button"
-        [disabled]="!canPurchase()"
-        [attr.aria-label]="'Ajouter ' + product().name + ' au panier'"
-        [title]="canPurchase() ? 'Ajouter au panier' : 'Produit indisponible'"
+        [disabled]="!canAddToCart()"
+        [attr.aria-label]="
+          'Ajouter ' + product().name + ' au panier'
+        "
+        [title]="
+          canAddToCart()
+            ? 'Ajouter au panier'
+            : 'Stock disponible atteint ou produit indisponible'
+        "
         (click)="handleAddToCart()"
       >
 
-        @if (canPurchase()) {
+        @if (canAddToCart()) {
 
           <i class="bi bi-plus-lg" aria-hidden="true"></i>
+
+        } @else if (quantityInCart() > 0) {
+
+          <i class="bi bi-check-lg" aria-hidden="true"></i>
 
         } @else {
 
@@ -166,6 +173,35 @@
       </button>
 
     </div>
+
+    <!-- QUANTITE DANS LE PANIER -->
+
+    @if (quantityInCart() > 0) {
+
+      <small class="text-success d-block mt-2">
+
+        <i class="bi bi-bag-check"></i>
+
+        {{ quantityInCart() }} dans votre panier
+
+      </small>
+
+    }
+
+    <!-- MESSAGE -->
+
+    @if (cartMessage()) {
+
+      <small
+        class="d-block mt-1"
+        role="status"
+      >
+
+        {{ cartMessage() }}
+
+      </small>
+
+    }
 
   </div>
 
