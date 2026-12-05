@@ -9,7 +9,7 @@
 
 > Le meilleur de la nature, chez vous.
 
-![FreshMarket](public/images/hero/market.png)
+![FreshMarket](public/images/hero/readme.png)
 
 ## 📖 Présentation
 
@@ -59,7 +59,7 @@ Entièrement conçue et développée individuellement dans le cadre de mon Mast�
 - Personnalisation de l'interface utilisateur.
 - Gestion des droits selon le rôle.
 
-### Panier d'achat — En cours de développement
+### Panier d'achat
 
 - Ajout de produits au panier.
 - Consultation du contenu du panier.
@@ -503,7 +503,7 @@ flowchart LR
 
 ## 👩‍💻 Auteur
 
-**Aziza Agourri — Concepteur Développeur Full Stack**
+**Aziza Aït Lahcen — Concepteur Développeur Full Stack**
 
 Projet entièrement conçu et développé individuellement dans le cadre de mon Mastère en informatique.
 
