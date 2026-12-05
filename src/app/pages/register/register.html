@@ -1,0 +1,335 @@
+<section class="register-page">
+
+  <div class="container">
+
+    <div class="register-layout">
+
+      <!-- PHOTOGRAPHIE -->
+
+      <div class="register-visual">
+
+        <img
+          src="images/categories/vegetables.png"
+          alt="Sélection de légumes frais"
+          class="register-image"
+        />
+
+        <div class="visual-overlay">
+
+          <span class="visual-eyebrow">
+            L'esprit FreshMarket
+          </span>
+
+          <h2>
+            Cultivons<br>
+            le naturel.
+          </h2>
+
+          <p>
+            Une nouvelle façon de savourer le quotidien.
+          </p>
+
+        </div>
+
+      </div>
+
+      <!-- FORMULAIRE -->
+
+      <div class="register-panel">
+
+        <a routerLink="/" class="register-logo">
+
+          <img
+            src="images/brand/logo.svg"
+            alt="FreshMarket"
+          />
+
+        </a>
+
+        <div class="register-heading">
+
+          <span class="eyebrow">
+            Rejoignez notre communauté
+          </span>
+
+          <h1>Bienvenue chez FreshMarket.</h1>
+
+          <p>
+            Créez votre compte et retrouvez le plaisir
+            de consommer autrement.
+          </p>
+
+        </div>
+
+        @if (error()) {
+
+          <div class="register-error" role="alert">
+
+            <i class="bi bi-exclamation-circle"></i>
+
+            <span>{{ error() }}</span>
+
+          </div>
+
+        }
+
+        <form
+          [formGroup]="registerForm"
+          (ngSubmit)="onSubmit()"
+          novalidate
+        >
+
+          <!-- PRENOM ET NOM -->
+
+          <div class="identity-row">
+
+            <div class="form-group">
+
+              <label for="firstName">
+                Prénom
+              </label>
+
+              <input
+                id="firstName"
+                type="text"
+                formControlName="firstName"
+                placeholder="Votre prénom"
+                autocomplete="given-name"
+              />
+
+              @if (
+                registerForm.controls.firstName.touched &&
+                registerForm.controls.firstName.invalid
+              ) {
+
+                <small class="validation-error">
+                  Saisissez un prénom valide.
+                </small>
+
+              }
+
+            </div>
+
+            <div class="form-group">
+
+              <label for="lastName">
+                Nom
+              </label>
+
+              <input
+                id="lastName"
+                type="text"
+                formControlName="lastName"
+                placeholder="Votre nom"
+                autocomplete="family-name"
+              />
+
+              @if (
+                registerForm.controls.lastName.touched &&
+                registerForm.controls.lastName.invalid
+              ) {
+
+                <small class="validation-error">
+                  Saisissez un nom valide.
+                </small>
+
+              }
+
+            </div>
+
+          </div>
+
+          <!-- EMAIL -->
+
+          <div class="form-group">
+
+            <label for="email">
+              Adresse email
+            </label>
+
+            <div class="input-wrapper">
+
+              <i class="bi bi-envelope input-icon"></i>
+
+              <input
+                id="email"
+                type="email"
+                formControlName="email"
+                placeholder="vous@exemple.fr"
+                autocomplete="email"
+              />
+
+            </div>
+
+            @if (
+              registerForm.controls.email.touched &&
+              registerForm.controls.email.invalid
+            ) {
+
+              <small class="validation-error">
+                Saisissez une adresse email valide.
+              </small>
+
+            }
+
+          </div>
+
+          <!-- MOT DE PASSE -->
+
+          <div class="form-group">
+
+            <label for="password">
+              Mot de passe
+            </label>
+
+            <div class="input-wrapper">
+
+              <i class="bi bi-lock input-icon"></i>
+
+              <input
+                id="password"
+                [type]="showPassword() ? 'text' : 'password'"
+                formControlName="password"
+                placeholder="8 caractères minimum"
+                autocomplete="new-password"
+              />
+
+              <button
+                type="button"
+                class="password-toggle"
+                (click)="togglePassword()"
+                [attr.aria-label]="
+                  showPassword()
+                    ? 'Masquer les mots de passe'
+                    : 'Afficher les mots de passe'
+                "
+              >
+
+                <i
+                  class="bi"
+                  [class.bi-eye]="!showPassword()"
+                  [class.bi-eye-slash]="showPassword()"
+                ></i>
+
+              </button>
+
+            </div>
+
+            @if (
+              registerForm.controls.password.touched &&
+              registerForm.controls.password.invalid
+            ) {
+
+              <small class="validation-error">
+                Le mot de passe doit contenir au moins
+                8 caractères.
+              </small>
+
+            }
+
+          </div>
+
+          <!-- CONFIRMATION -->
+
+          <div class="form-group">
+
+            <label for="confirmPassword">
+              Confirmer le mot de passe
+            </label>
+
+            <div class="input-wrapper">
+
+              <i class="bi bi-lock input-icon"></i>
+
+              <input
+                id="confirmPassword"
+                [type]="showPassword() ? 'text' : 'password'"
+                formControlName="confirmPassword"
+                placeholder="Confirmez votre mot de passe"
+                autocomplete="new-password"
+              />
+
+            </div>
+
+            @if (
+              registerForm.controls.confirmPassword.touched &&
+              registerForm.controls.confirmPassword.hasError('required')
+            ) {
+
+              <small class="validation-error">
+                La confirmation est obligatoire.
+              </small>
+
+            } @else if (
+              registerForm.controls.confirmPassword.touched &&
+              registerForm.hasError('passwordMismatch')
+            ) {
+
+              <small class="validation-error">
+                Les mots de passe ne correspondent pas.
+              </small>
+
+            }
+
+          </div>
+
+          <!-- BOUTON INSCRIPTION -->
+
+          <button
+            type="submit"
+            class="register-button"
+            [disabled]="loading()"
+          >
+
+            @if (loading()) {
+
+              <span
+                class="spinner-border spinner-border-sm"
+                aria-hidden="true"
+              ></span>
+
+              Création du compte...
+
+            } @else {
+
+              Créer mon compte
+
+              <i class="bi bi-arrow-right"></i>
+
+            }
+
+          </button>
+
+        </form>
+
+        <!-- CONNEXION -->
+
+        <div class="login-section">
+
+          <p>Vous avez déjà un compte ?</p>
+
+          <a routerLink="/login" class="login-link">
+
+            Se connecter
+
+            <i class="bi bi-arrow-right"></i>
+
+          </a>
+
+        </div>
+
+        <a routerLink="/" class="back-link">
+
+          <i class="bi bi-arrow-left"></i>
+
+          Retour à l'accueil
+
+        </a>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</section>

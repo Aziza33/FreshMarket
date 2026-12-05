@@ -1,0 +1,287 @@
+<section class="dashboard">
+
+  <!-- EN-TETE -->
+
+  <div class="dashboard-heading">
+
+    <div>
+
+      <span class="eyebrow">
+        Espace administrateur
+      </span>
+
+      <h1>Tableau de bord</h1>
+
+      <p>
+        Bonjour {{ currentUser()?.firstName }},
+        pilotez votre marché en toute simplicité.
+      </p>
+
+    </div>
+
+    <a
+      routerLink="/admin/products/add"
+      class="primary-button"
+    >
+      <i class="bi bi-plus-lg"></i>
+      Ajouter un produit
+    </a>
+
+  </div>
+
+  @if (loading()) {
+
+    <div class="dashboard-state">
+
+      <div
+        class="spinner-border"
+        role="status"
+        aria-label="Chargement"
+      ></div>
+
+      <p>Chargement des données...</p>
+
+    </div>
+
+  } @else if (error()) {
+
+    <div class="dashboard-state" role="alert">
+
+      <i class="bi bi-exclamation-circle"></i>
+
+      <p>{{ error() }}</p>
+
+      <button
+        type="button"
+        class="primary-button"
+        (click)="loadProducts()"
+      >
+        Réessayer
+      </button>
+
+    </div>
+
+  } @else {
+
+    <!-- INDICATEURS -->
+
+    <div class="statistics-grid">
+
+      @for (stat of statistics(); track stat.label) {
+
+        <article class="stat-card">
+
+          <div
+            class="stat-icon"
+            [class]="stat.color"
+          >
+            <i class="bi" [class]="stat.icon"></i>
+          </div>
+
+          <div class="stat-content">
+
+            <span class="stat-value">
+              {{ stat.value }}
+            </span>
+
+            <span class="stat-label">
+              {{ stat.label }}
+            </span>
+
+          </div>
+
+        </article>
+
+      }
+
+    </div>
+
+    <!-- ACCES RAPIDES -->
+
+    <div class="quick-actions">
+
+      <a
+        routerLink="/admin/products"
+        class="quick-action"
+      >
+
+        <i class="bi bi-box-seam"></i>
+
+        <div>
+          <strong>Gérer les produits</strong>
+          <span>Consulter et modifier le catalogue</span>
+        </div>
+
+        <i class="bi bi-arrow-right"></i>
+
+      </a>
+
+      <a
+        routerLink="/admin/categories"
+        class="quick-action"
+      >
+
+        <i class="bi bi-tags"></i>
+
+        <div>
+          <strong>Gérer les catégories</strong>
+          <span>Organiser les rayons du marché</span>
+        </div>
+
+        <i class="bi bi-arrow-right"></i>
+
+      </a>
+
+    </div>
+
+    <!-- APERCU DES PRODUITS -->
+
+    <div class="dashboard-panel">
+
+      <div class="panel-heading">
+
+        <div>
+
+          <h2>Aperçu du catalogue</h2>
+
+          <p>Retrouvez les produits de votre marché.</p>
+
+        </div>
+
+        <a
+          routerLink="/admin/products"
+          class="view-all-link"
+        >
+          Voir tout
+          <i class="bi bi-arrow-right"></i>
+        </a>
+
+      </div>
+
+      <div class="table-responsive">
+
+        <table class="products-table">
+
+          <thead>
+
+            <tr>
+              <th>Produit</th>
+              <th>Catégorie</th>
+              <th>Prix</th>
+              <th>Stock</th>
+              <th>Statut</th>
+              <th>Action</th>
+            </tr>
+
+          </thead>
+
+          <tbody>
+
+            @for (
+              product of previewProducts();
+              track product.id
+            ) {
+
+              <tr>
+
+                <td>
+
+                  <div class="table-product">
+
+                    <img
+                      [src]="product.image"
+                      [alt]="product.name"
+                      loading="lazy"
+                    />
+
+                    <div>
+
+                      <strong>{{ product.name }}</strong>
+
+                      <span>{{ product.origin }}</span>
+
+                    </div>
+
+                  </div>
+
+                </td>
+
+                <td>{{ product.category }}</td>
+
+                <td class="table-price">
+
+                  {{ product.price | currency:'EUR' }}
+
+                </td>
+
+                <td>{{ product.stock }}</td>
+
+                <td>
+
+                  @if (product.stock <= 0) {
+
+                    <span class="product-status stock-out">
+                      Rupture
+                    </span>
+
+                  } @else if (!product.available) {
+
+                    <span class="product-status inactive">
+                      Indisponible
+                    </span>
+
+                  } @else {
+
+                    <span class="product-status available">
+                      Disponible
+                    </span>
+
+                  }
+
+                </td>
+
+                <td>
+
+                  <a
+                    [routerLink]="[
+                      '/admin/products/edit',
+                      product.id
+                    ]"
+                    class="edit-button"
+                    [attr.aria-label]="
+                      'Modifier ' + product.name
+                    "
+                    title="Modifier le produit"
+                  >
+
+                    <i class="bi bi-pencil"></i>
+
+                  </a>
+
+                </td>
+
+              </tr>
+
+            } @empty {
+
+              <tr>
+
+                <td colspan="6" class="empty-table">
+                  Aucun produit dans le catalogue.
+                </td>
+
+              </tr>
+
+            }
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    </div>
+
+  }
+
+</section>

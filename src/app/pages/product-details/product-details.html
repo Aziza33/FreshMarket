@@ -1,0 +1,537 @@
+<!-- CHARGEMENT -->
+
+@if (loading()) {
+
+  <div class="product-state" role="status">
+
+    <div class="spinner-border"></div>
+
+    <p>Nous préparons votre produit...</p>
+
+  </div>
+
+}
+
+
+<!-- ERREUR -->
+
+@else if (error()) {
+
+  <div class="product-state" role="alert">
+
+    <i class="bi bi-basket2 state-icon"></i>
+
+    <h1>Produit indisponible</h1>
+
+    <p>{{ error() }}</p>
+
+    <a
+      routerLink="/products"
+      class="btn btn-primary"
+    >
+
+      Retour au marché
+
+    </a>
+
+  </div>
+
+}
+
+
+<!-- FICHE PRODUIT -->
+
+@else if (product(); as item) {
+
+  <section class="product-details-section">
+
+    <div class="container">
+
+
+      <!-- FIL D'ARIANE -->
+
+      <nav
+        class="product-breadcrumb"
+        aria-label="Fil d'Ariane"
+      >
+
+        <a routerLink="/">Accueil</a>
+
+        <i class="bi bi-chevron-right"></i>
+
+        <a routerLink="/products">Le marché</a>
+
+        <i class="bi bi-chevron-right"></i>
+
+        <a
+          routerLink="/products"
+          [queryParams]="{ category: item.category }"
+        >
+
+          {{ item.category }}
+
+        </a>
+
+        <i class="bi bi-chevron-right"></i>
+
+        <span aria-current="page">
+
+          {{ item.name }}
+
+        </span>
+
+      </nav>
+
+
+      <div class="product-layout">
+
+
+        <!-- PHOTOGRAPHIE -->
+
+        <div class="product-gallery">
+
+          <div class="product-image-container">
+
+            <img
+              [src]="item.image"
+              [alt]="item.name"
+              class="product-image"
+              fetchpriority="high"
+            />
+
+
+            <!-- BADGES -->
+
+            <div class="product-badges">
+
+              @if (item.organic) {
+
+                <span class="product-badge organic-badge">
+
+                  <i class="bi bi-flower1"></i>
+
+                  Bio
+
+                </span>
+
+              }
+
+              @if (hasPromotion()) {
+
+                <span class="product-badge promotion-badge">
+
+                  -{{ item.discountPercentage }} %
+
+                </span>
+
+              }
+
+            </div>
+
+          </div>
+
+
+          <div class="gallery-caption">
+
+            <i class="bi bi-flower1"></i>
+
+            <span>
+              Le goût des choses vraies.
+            </span>
+
+          </div>
+
+        </div>
+
+
+        <!-- INFORMATIONS PRINCIPALES -->
+
+        <div class="product-summary">
+
+          <a
+            routerLink="/products"
+            [queryParams]="{ category: item.category }"
+            class="product-category"
+          >
+
+            {{ item.category }}
+
+          </a>
+
+
+          <!-- NOM -->
+
+          <h1>{{ item.name }}</h1>
+
+
+          <!-- ORIGINE -->
+
+          <div class="product-origin">
+
+            <i class="bi bi-geo-alt"></i>
+
+            <span>Origine : {{ item.origin }}</span>
+
+          </div>
+
+
+          <!-- DESCRIPTION -->
+
+          <p class="product-description">
+
+            {{ item.description }}
+
+          </p>
+
+
+          <!-- PRIX -->
+
+          <div class="price-section">
+
+            @if (hasPromotion()) {
+
+              <div class="original-price-row">
+
+                <span class="original-price">
+
+                  {{ item.price | currency:'EUR' }}
+
+                </span>
+
+                <span class="saving-badge">
+
+                  Économisez {{ item.discountPercentage }} %
+
+                </span>
+
+              </div>
+
+            }
+
+
+            <div class="current-price-row">
+
+              <span
+                class="current-price"
+                [class.discounted-price]="hasPromotion()"
+              >
+
+                {{ discountedPrice() | currency:'EUR' }}
+
+              </span>
+
+              <span class="product-unit">
+
+                / {{ unitLabel() }}
+
+              </span>
+
+            </div>
+
+          </div>
+
+
+          <!-- DISPONIBILITE -->
+
+          <div class="availability-section">
+
+            @if (!item.available) {
+
+              <span class="status-unavailable">
+
+                <i class="bi bi-x-circle"></i>
+
+                Produit indisponible
+
+              </span>
+
+            } @else if (item.stock <= 0) {
+
+              <span class="status-unavailable">
+
+                <i class="bi bi-exclamation-circle"></i>
+
+                Rupture de stock
+
+              </span>
+
+            } @else {
+
+              <span class="status-available">
+
+                <i class="bi bi-check-circle"></i>
+
+                En stock
+
+              </span>
+
+            }
+
+          </div>
+
+
+          <!-- QUANTITE ET PANIER -->
+
+          <div class="purchase-section">
+
+            <span class="quantity-label">
+
+              Quantité ({{ unitLabel() }})
+
+            </span>
+
+
+            <div class="purchase-controls">
+
+              <div
+                class="quantity-control"
+                role="group"
+                aria-label="Quantité"
+              >
+
+                <button
+                  type="button"
+                  (click)="decreaseQuantity()"
+                  [disabled]="!canPurchase() || quantity() <= 1"
+                  aria-label="Diminuer la quantité"
+                >
+
+                  <i class="bi bi-dash-lg"></i>
+
+                </button>
+
+                <span aria-live="polite">
+
+                  {{ canPurchase() ? quantity() : 0 }}
+
+                </span>
+
+                <button
+                  type="button"
+                  (click)="increaseQuantity()"
+                  [disabled]="
+                    !canPurchase() ||
+                    quantity() >= maxQuantity()
+                  "
+                  aria-label="Augmenter la quantité"
+                >
+
+                  <i class="bi bi-plus-lg"></i>
+
+                </button>
+
+              </div>
+
+
+              <!-- PANIER A CONNECTER -->
+
+              <button
+                type="button"
+                class="purchase-button"
+                disabled
+              >
+
+                <i class="bi bi-basket2"></i>
+
+                @if (canPurchase()) {
+
+                  Ajouter — {{ totalPrice() | currency:'EUR' }}
+
+                } @else {
+
+                  Non disponible
+
+                }
+
+              </button>
+
+            </div>
+
+            @if (canPurchase()) {
+
+              <small class="cart-notice">
+
+                Le panier sera prochainement disponible.
+
+              </small>
+
+            }
+
+          </div>
+
+
+          <!-- INFORMATIONS PRODUCTEUR -->
+
+          <div class="producer-preview">
+
+            <div class="producer-icon">
+
+              <i class="bi bi-person"></i>
+
+            </div>
+
+            <div>
+
+              <span class="producer-label">
+
+                Notre producteur
+
+              </span>
+
+              <strong>{{ item.producer }}</strong>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <!-- CARACTERISTIQUES -->
+
+      <section class="product-characteristics">
+
+        <span class="eyebrow">
+
+          Transparence & authenticité
+
+        </span>
+
+        <h2>Du producteur à votre table</h2>
+
+        <p class="characteristics-description">
+
+          Découvrez les caractéristiques et l'origine
+          de votre produit.
+
+        </p>
+
+
+        <dl class="characteristics-grid">
+
+          <div class="characteristic-item">
+
+            <i class="bi bi-geo-alt"></i>
+
+            <div>
+
+              <dt>Origine</dt>
+
+              <dd>{{ item.origin }}</dd>
+
+            </div>
+
+          </div>
+
+
+          <div class="characteristic-item">
+
+            <i class="bi bi-person"></i>
+
+            <div>
+
+              <dt>Producteur</dt>
+
+              <dd>{{ item.producer }}</dd>
+
+            </div>
+
+          </div>
+
+
+          <div class="characteristic-item">
+
+            <i class="bi bi-flower1"></i>
+
+            <div>
+
+              <dt>Mode de culture</dt>
+
+              <dd>
+
+                {{ item.organic ? 'Biologique' : 'Non labellisé bio' }}
+
+              </dd>
+
+            </div>
+
+          </div>
+
+
+          <div class="characteristic-item">
+
+            <i class="bi bi-basket"></i>
+
+            <div>
+
+              <dt>Catégorie</dt>
+
+              <dd>{{ item.category }}</dd>
+
+            </div>
+
+          </div>
+
+
+          <div class="characteristic-item">
+
+            <i class="bi bi-box-seam"></i>
+
+            <div>
+
+              <dt>Unité de vente</dt>
+
+              <dd>{{ unitLabel() }}</dd>
+
+            </div>
+
+          </div>
+
+
+          <div class="characteristic-item">
+
+            <i class="bi bi-check-circle"></i>
+
+            <div>
+
+              <dt>Disponibilité</dt>
+
+              <dd>
+
+                {{ canPurchase() ? 'En stock' : 'Indisponible' }}
+
+              </dd>
+
+            </div>
+
+          </div>
+
+        </dl>
+
+      </section>
+
+
+      <!-- RETOUR AU CATALOGUE -->
+
+      <div class="back-to-market">
+
+        <a
+          routerLink="/products"
+          class="text-link"
+        >
+
+          <i class="bi bi-arrow-left"></i>
+
+          Continuer mes achats
+
+        </a>
+
+      </div>
+
+    </div>
+
+  </section>
+
+}

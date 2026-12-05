@@ -1,0 +1,369 @@
+<div class="categories-page">
+
+  <!-- FIL D'ARIANE -->
+  <nav class="admin-breadcrumb" aria-label="Fil d’Ariane">
+    <a routerLink="/admin">Administration</a>
+    <i class="bi bi-chevron-right" aria-hidden="true"></i>
+    <span aria-current="page">Catégories</span>
+  </nav>
+
+  <!-- EN-TETE -->
+  <div class="page-heading">
+    <div>
+      <span class="eyebrow">Gestion du marché</span>
+      <h1>Les catégories</h1>
+      <p>Organisez les différents étals de votre marché.</p>
+    </div>
+
+    <button
+      type="button"
+      class="btn btn-primary"
+      [disabled]="loading() || formOpen() || deleting()"
+      (click)="openAddForm()"
+    >
+      <i class="bi bi-plus-lg" aria-hidden="true"></i>
+      Ajouter une catégorie
+    </button>
+  </div>
+
+  <!-- NOTIFICATIONS -->
+  @if (success()) {
+    <div class="alert alert-success" role="status">
+      {{ success() }}
+    </div>
+  }
+
+  @if (error()) {
+    <div class="alert alert-danger" role="alert">
+      {{ error() }}
+    </div>
+  }
+
+  <!-- STATISTIQUES -->
+  <div class="statistics-grid">
+    <div class="stat-card">
+      <div class="stat-icon">
+        <i class="bi bi-grid" aria-hidden="true"></i>
+      </div>
+      <div>
+        <span>Catégories</span>
+        <strong>{{ totalCategories() }}</strong>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon">
+        <i class="bi bi-basket" aria-hidden="true"></i>
+      </div>
+      <div>
+        <span>Produits</span>
+        <strong>{{ totalProducts() }}</strong>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon">
+        <i class="bi bi-box" aria-hidden="true"></i>
+      </div>
+      <div>
+        <span>Catégories vides</span>
+        <strong>{{ emptyCategories() }}</strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- FORMULAIRE COMMUN : AJOUT ET MODIFICATION -->
+  @if (formOpen()) {
+    <div class="form-panel">
+
+      <div class="panel-heading">
+        <h2>{{ formTitle() }}</h2>
+
+        <button
+          type="button"
+          class="close-button"
+          aria-label="Fermer le formulaire"
+          [disabled]="saving()"
+          (click)="closeForm()"
+        >
+          <i class="bi bi-x-lg" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <form [formGroup]="categoryForm" (ngSubmit)="saveCategory()">
+
+        <div class="form-layout">
+          <div class="form-fields">
+
+            <!-- NOM -->
+            <div class="form-field">
+              <label for="category-name">Nom de la catégorie *</label>
+
+              <input
+                id="category-name"
+                type="text"
+                class="form-control"
+                formControlName="name"
+                placeholder="Ex : Fruits secs"
+                [class.is-invalid]="isInvalid('name')"
+              />
+
+              @if (isInvalid('name')) {
+                <small class="validation-error">
+                  Saisissez un nom valide de 2 caractères minimum.
+                </small>
+              }
+            </div>
+
+            <!-- DESCRIPTION -->
+            <div class="form-field">
+              <label for="category-description">Description *</label>
+
+              <textarea
+                id="category-description"
+                class="form-control"
+                formControlName="description"
+                rows="3"
+                placeholder="Décrivez cette catégorie..."
+                [class.is-invalid]="isInvalid('description')"
+              ></textarea>
+
+              @if (isInvalid('description')) {
+                <small class="validation-error">
+                  La description est obligatoire.
+                </small>
+              }
+            </div>
+
+            <!-- IMAGE -->
+            <div class="form-field">
+              <label for="category-image">Image *</label>
+
+              <input
+                id="category-image"
+                type="text"
+                class="form-control"
+                formControlName="image"
+                placeholder="images/categories/fruits-secs.png"
+                [class.is-invalid]="isInvalid('image')"
+              />
+
+              <small class="field-help">
+                Renseignez un chemin local ou une URL d’image.
+              </small>
+
+              @if (isInvalid('image')) {
+                <small class="validation-error">
+                  Une image est obligatoire.
+                </small>
+              }
+            </div>
+
+          </div>
+
+          <!-- APERCU DE L'IMAGE -->
+          <div class="image-panel">
+            <span>Aperçu de la catégorie</span>
+
+            <div class="image-preview">
+              @if (categoryForm.controls.image.value) {
+                <img
+                  [src]="categoryForm.controls.image.value"
+                  alt="Aperçu de la catégorie"
+                />
+              } @else {
+                <i class="bi bi-image" aria-hidden="true"></i>
+                <p>Aucune image sélectionnée</p>
+              }
+            </div>
+          </div>
+        </div>
+
+        <!-- ACTIONS DU FORMULAIRE -->
+        <div class="form-actions">
+          <button
+            type="button"
+            class="btn btn-outline-primary"
+            [disabled]="saving()"
+            (click)="closeForm()"
+          >
+            Annuler
+          </button>
+
+          <button
+            type="submit"
+            class="btn btn-primary"
+            [disabled]="saving()"
+          >
+            @if (saving()) {
+              <span class="spinner-border spinner-border-sm"></span>
+              Enregistrement...
+            } @else {
+              <i class="bi bi-check-lg" aria-hidden="true"></i>
+              Enregistrer
+            }
+          </button>
+        </div>
+
+      </form>
+    </div>
+  }
+
+  <!-- LISTE DES CATEGORIES -->
+  <div class="table-panel">
+
+    <div class="table-heading">
+      <h2>Liste des catégories</h2>
+
+      <button
+        type="button"
+        class="refresh-button"
+        aria-label="Actualiser les catégories"
+        [disabled]="loading() || saving() || deleting()"
+        (click)="loadCategories()"
+      >
+        <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
+      </button>
+    </div>
+
+    @if (loading()) {
+
+      <div class="loading-state" role="status">
+        <div class="spinner-border text-success"></div>
+        <p>Chargement des catégories...</p>
+      </div>
+
+    } @else {
+
+      <div class="table-responsive">
+        <table class="table category-table">
+
+          <thead>
+            <tr>
+              <th scope="col">Catégorie</th>
+              <th scope="col">Description</th>
+              <th scope="col">Produits</th>
+              <th scope="col">Actions</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (category of categories(); track category.id) {
+              <tr>
+
+                <td>
+                  <div class="category-info">
+                    <img
+                      [src]="category.image"
+                      [alt]="category.name"
+                      loading="lazy"
+                    />
+                    <strong>{{ category.name }}</strong>
+                  </div>
+                </td>
+
+                <td>{{ category.description }}</td>
+
+                <td>
+                  <span class="product-count">
+                    {{ countProducts(category) }}
+                  </span>
+                </td>
+
+                <td>
+                  <div class="action-buttons">
+
+                    <!-- MODIFIER -->
+                    <button
+                      type="button"
+                      class="action-button edit-button"
+                      [attr.aria-label]="'Modifier ' + category.name"
+                      title="Modifier"
+                      [disabled]="saving() || deleting()"
+                      (click)="openEditForm(category)"
+                    >
+                      <i class="bi bi-pencil" aria-hidden="true"></i>
+                    </button>
+
+                    <!-- SUPPRIMER -->
+                    <button
+                      type="button"
+                      class="action-button delete-button"
+                      [attr.aria-label]="'Supprimer ' + category.name"
+                      [title]="countProducts(category) > 0
+                        ? 'Catégorie contenant des produits'
+                        : 'Supprimer'"
+                      [disabled]="countProducts(category) > 0
+                        || saving() || deleting() || formOpen()"
+                      (click)="openDeleteModal(category)"
+                    >
+                      <i class="bi bi-trash" aria-hidden="true"></i>
+                    </button>
+
+                  </div>
+                </td>
+
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="4" class="empty-state">
+                  Aucune catégorie disponible.
+                </td>
+              </tr>
+            }
+          </tbody>
+
+        </table>
+      </div>
+
+    }
+
+  </div>
+
+  <!-- CONFIRMATION DE SUPPRESSION -->
+  @if (categoryToDelete(); as category) {
+
+    <div class="delete-backdrop" (click)="closeDeleteModal()"></div>
+
+    <div
+      class="delete-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="delete-title"
+    >
+      <div class="delete-icon">
+        <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+      </div>
+
+      <h2 id="delete-title">Supprimer la catégorie ?</h2>
+
+      <p>
+        Voulez-vous vraiment supprimer
+        <strong>{{ category.name }}</strong> ?
+        Cette action est irréversible.
+      </p>
+
+      <div class="modal-actions">
+        <button
+          type="button"
+          class="btn btn-outline-primary"
+          [disabled]="deleting()"
+          (click)="closeDeleteModal()"
+        >
+          Annuler
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-danger"
+          [disabled]="deleting()"
+          (click)="confirmDelete()"
+        >
+          {{ deleting() ? 'Suppression...' : 'Supprimer' }}
+        </button>
+      </div>
+    </div>
+
+  }
+
+</div>

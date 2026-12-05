@@ -1,0 +1,106 @@
+<section class="admin-section">
+
+  <div class="container admin-layout">
+
+    <!-- MENU LATERAL -->
+
+    <aside class="admin-sidebar">
+
+      <div class="sidebar-heading">
+
+        <div class="admin-avatar">
+          <i class="bi bi-shield-check"></i>
+        </div>
+
+        <div>
+          <span class="sidebar-title">
+            Administration
+          </span>
+
+          <span class="sidebar-subtitle">
+            FreshMarket
+          </span>
+        </div>
+
+      </div>
+
+      <div class="sidebar-user">
+
+        <span class="status-dot"></span>
+
+        Bonjour, {{ currentUser()?.firstName }}
+
+      </div>
+
+      <nav
+        class="sidebar-navigation"
+        aria-label="Navigation administration"
+      >
+
+        <span class="navigation-label">
+          PILOTAGE
+        </span>
+
+        <a
+          routerLink="/admin"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: true }"
+        >
+          <i class="bi bi-grid"></i>
+          Tableau de bord
+        </a>
+
+        <span class="navigation-label">
+          GESTION DU MARCHÉ
+        </span>
+
+        <a
+          routerLink="/admin/products"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: true }"
+        >
+          <i class="bi bi-box-seam"></i>
+          Produits
+        </a>
+
+        <a
+          routerLink="/admin/products/add"
+          routerLinkActive="active"
+        >
+          <i class="bi bi-plus-circle"></i>
+          Ajouter un produit
+        </a>
+
+        <a
+          routerLink="/admin/categories"
+          routerLinkActive="active"
+        >
+          <i class="bi bi-tags"></i>
+          Catégories
+        </a>
+
+      </nav>
+
+      <div class="sidebar-footer">
+
+        <a routerLink="/products">
+          <i class="bi bi-shop"></i>
+          Voir la boutique
+          <i class="bi bi-arrow-up-right"></i>
+        </a>
+
+      </div>
+
+    </aside>
+
+    <!-- CONTENU DYNAMIQUE -->
+
+    <div class="admin-content">
+
+      <router-outlet />
+
+    </div>
+
+  </div>
+
+</section>

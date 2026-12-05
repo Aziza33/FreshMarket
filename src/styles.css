@@ -1,0 +1,642 @@
+/* ========================================
+   FRESHMARKET — DESIGN SYSTEM
+   Organic Mediterranean Premium
+   ======================================== */
+
+/* POLICES ET DEPENDANCES */
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+@import 'bootstrap/dist/css/bootstrap.min.css';
+@import 'bootstrap-icons/font/bootstrap-icons.css';
+
+
+/* ========================================
+   VARIABLES GLOBALES
+   ======================================== */
+
+:root {
+
+  /* Couleurs principales */
+
+  --color-primary: #193C2D;
+  --color-primary-hover: #102B20;
+  --color-secondary: #87966B;
+  --color-accent: #C26E4A;
+
+  /* Couleurs de fond */
+
+  --color-background: #FAF8F1;
+  --color-white: #FFFFFF;
+  --color-sand: #E8DFD0;
+  --color-light-green: #EEF2E8;
+
+  /* Nouvelle palette */
+
+  --color-sage: #DCE4D4;
+  --color-sage-light: #EEF2E8;
+  --color-sage-border: #B5C4AC;
+
+  --color-navbar: #FAF8F1;
+  --color-footer: #DCE4D4;
+
+  /* Textes */
+
+  --color-text: #26382E;
+  --color-text-muted: #687368;
+  --color-text-secondary: #425742;
+
+  /* Bordures */
+
+  --color-border: #DFE2D8;
+
+  /* Etats et promotions */
+
+  --color-success: #28783D;
+  --color-danger: #B83E35;
+  --color-warning: #B7791F;
+  --color-promotion: #A14F30;
+
+  /* Typographies */
+
+  --font-heading: 'DM Serif Display', Georgia, serif;
+  --font-body: 'Manrope', Arial, sans-serif;
+
+  /* Espacements */
+
+  --space-xs: 8px;
+  --space-sm: 16px;
+  --space-md: 24px;
+  --space-lg: 40px;
+  --space-xl: 64px;
+  --space-xxl: 96px;
+
+  /* Bordures arrondies */
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 50px;
+
+  /* Ombres */
+
+  --shadow-sm: 0 4px 16px rgba(25, 60, 45, 0.06);
+  --shadow-md: 0 8px 30px rgba(25, 60, 45, 0.10);
+  --shadow-lg: 0 16px 40px rgba(25, 60, 45, 0.15);
+
+  /* Transitions */
+
+  --transition: 250ms ease;
+
+  /* Personnalisation Bootstrap */
+
+  --bs-body-font-family: var(--font-body);
+  --bs-body-color: var(--color-text);
+  --bs-body-bg: var(--color-background);
+
+  --bs-primary: #193C2D;
+  --bs-primary-rgb: 25, 60, 45;
+
+  --bs-success: #28783D;
+  --bs-success-rgb: 40, 120, 61;
+
+  --bs-link-color: #193C2D;
+  --bs-link-hover-color: #102B20;
+
+}
+
+
+/* ========================================
+   BASE
+   ======================================== */
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  background-color: var(--color-background);
+  color: var(--color-text);
+  font-size: 15px;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+
+app-root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+main {
+  flex: 1;
+}
+
+img {
+  max-width: 100%;
+}
+
+::selection {
+  background-color: var(--color-primary);
+  color: var(--color-white);
+}
+
+
+/* ========================================
+   TYPOGRAPHIE
+   ======================================== */
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-heading);
+  color: var(--color-primary);
+  font-weight: 400;
+  line-height: 1.15;
+}
+
+h1 {
+  font-size: clamp(2.5rem, 5vw, 4.5rem);
+  letter-spacing: -1.5px;
+}
+
+h2 {
+  font-size: clamp(2rem, 4vw, 3rem);
+  letter-spacing: -0.8px;
+}
+
+h3 {
+  font-size: 1.8rem;
+}
+
+h4 {
+  font-size: 1.4rem;
+}
+
+h5,
+h6 {
+  font-family: var(--font-body);
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+p {
+  margin-bottom: 16px;
+}
+
+a {
+  color: var(--color-primary);
+  text-decoration: none;
+  transition: color var(--transition);
+}
+
+a:hover {
+  color: var(--color-primary-hover);
+}
+
+
+/* ========================================
+   BOUTONS
+   ======================================== */
+
+.btn {
+  padding: 12px 24px;
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  font-weight: 700;
+  border-radius: var(--radius-sm);
+  transition: all var(--transition);
+}
+
+
+/* Boutons principaux */
+
+.btn-primary,
+.btn-success {
+
+  --bs-btn-color: #FFFFFF;
+  --bs-btn-bg: #193C2D;
+  --bs-btn-border-color: #193C2D;
+
+  --bs-btn-hover-color: #FFFFFF;
+  --bs-btn-hover-bg: #102B20;
+  --bs-btn-hover-border-color: #102B20;
+
+  --bs-btn-active-color: #FFFFFF;
+  --bs-btn-active-bg: #102B20;
+  --bs-btn-active-border-color: #102B20;
+
+  --bs-btn-disabled-color: #FFFFFF;
+  --bs-btn-disabled-bg: #687368;
+  --bs-btn-disabled-border-color: #687368;
+
+}
+
+
+/* Boutons secondaires */
+
+.btn-outline-primary,
+.btn-outline-success {
+
+  --bs-btn-color: #193C2D;
+  --bs-btn-border-color: #193C2D;
+
+  --bs-btn-hover-color: #FFFFFF;
+  --bs-btn-hover-bg: #193C2D;
+  --bs-btn-hover-border-color: #193C2D;
+
+  --bs-btn-active-color: #FFFFFF;
+  --bs-btn-active-bg: #193C2D;
+  --bs-btn-active-border-color: #193C2D;
+
+}
+
+
+/* Bouton terracotta */
+
+.btn-accent {
+  background-color: var(--color-accent);
+  color: #17251C;
+  border: 1px solid var(--color-accent);
+}
+
+.btn-accent:hover {
+  background-color: #D88B6A;
+  border-color: #D88B6A;
+  color: #17251C;
+}
+
+
+/* Bouton arrondi premium */
+
+.btn-rounded {
+  border-radius: var(--radius-full);
+}
+
+
+/* Bouton désactivé */
+
+.btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+
+/* ========================================
+   FORMULAIRES
+   ======================================== */
+
+.form-control,
+.form-select {
+  min-height: 48px;
+  padding: 12px 16px;
+  background-color: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  color: var(--color-text);
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(25, 60, 45, 0.12);
+}
+
+.form-control::placeholder {
+  color: var(--color-text-muted);
+}
+
+.form-label {
+  color: var(--color-primary);
+  font-weight: 700;
+  font-size: 0.85rem;
+  margin-bottom: 8px;
+}
+
+.form-check-input:checked {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.form-check-input:focus {
+  border-color: var(--color-secondary);
+  box-shadow: 0 0 0 3px rgba(25, 60, 45, 0.12);
+}
+
+.form-range::-webkit-slider-thumb {
+  background-color: var(--color-primary);
+}
+
+.form-range::-moz-range-thumb {
+  background-color: var(--color-primary);
+}
+
+
+/* ========================================
+   BADGES
+   ======================================== */
+
+.badge {
+  font-family: var(--font-body);
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  letter-spacing: 0.5px;
+}
+
+
+/* Produits biologiques */
+
+.badge-organic {
+  background-color: var(--color-sage);
+  color: var(--color-primary);
+}
+
+
+/* Promotions */
+
+.badge-promotion {
+  background-color: var(--color-promotion);
+  color: var(--color-white);
+}
+
+
+/* Disponibilité */
+
+.badge-available {
+  background-color: var(--color-sage-light);
+  color: var(--color-success);
+}
+
+.badge-unavailable {
+  background-color: #F5E5E1;
+  color: var(--color-danger);
+}
+
+
+/* ========================================
+   SECTIONS
+   ======================================== */
+
+.section {
+  padding: var(--space-xxl) 0;
+}
+
+.section-white {
+  background-color: var(--color-white);
+}
+
+.section-sand {
+  background-color: var(--color-sand);
+}
+
+.section-sage {
+  background-color: var(--color-sage);
+}
+
+.section-sage-light {
+  background-color: var(--color-sage-light);
+}
+
+.section-green {
+  background-color: var(--color-primary);
+  color: var(--color-white);
+}
+
+.section-green h2,
+.section-green h3 {
+  color: var(--color-white);
+}
+
+
+/* Petit titre au-dessus des titres principaux */
+
+.eyebrow {
+  display: inline-block;
+  color: var(--color-primary);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+
+
+/* Description de section */
+
+.section-description {
+  max-width: 650px;
+  color: var(--color-text-muted);
+  font-size: 1rem;
+  line-height: 1.8;
+}
+
+
+/* ========================================
+   CARTES
+   ======================================== */
+
+.card {
+  background-color: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.card-premium {
+  background-color: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  transition: all var(--transition);
+}
+
+.card-premium:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-4px);
+}
+
+
+/* ========================================
+   PRIX
+   ======================================== */
+
+.price {
+  color: var(--color-primary);
+  font-weight: 800;
+}
+
+.price-promotion {
+  color: var(--color-promotion);
+  font-weight: 800;
+}
+
+.price-original {
+  color: var(--color-text-muted);
+  text-decoration: line-through;
+  font-weight: 500;
+}
+
+
+/* ========================================
+   PAGINATION
+   ======================================== */
+
+.pagination {
+  gap: 6px;
+}
+
+.page-link {
+  color: var(--color-primary);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-white);
+  border-radius: var(--radius-sm);
+}
+
+.page-link:hover {
+  background-color: var(--color-sage-light);
+  color: var(--color-primary);
+}
+
+.page-item.active .page-link {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-white);
+}
+
+.page-item.disabled .page-link {
+  background-color: var(--color-background);
+  color: var(--color-text-muted);
+}
+
+
+/* ========================================
+   ALERTES
+   ======================================== */
+
+.alert {
+  border-radius: var(--radius-md);
+  font-size: 0.9rem;
+}
+
+.alert-success {
+  background-color: var(--color-sage-light);
+  border-color: var(--color-sage-border);
+  color: var(--color-primary);
+}
+
+.alert-danger {
+  background-color: #F8E8E5;
+  border-color: #E7C5BD;
+  color: var(--color-danger);
+}
+
+
+/* ========================================
+   LIENS EDITORIAUX
+   ======================================== */
+
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--color-primary);
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.text-link:hover {
+  color: var(--color-primary-hover);
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+
+.text-link i {
+  transition: transform var(--transition);
+}
+
+.text-link:hover i {
+  transform: translateX(4px);
+}
+
+
+/* ========================================
+   ACCESSIBILITE
+   ======================================== */
+
+:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+}
+
+
+/* ========================================
+   RESPONSIVE
+   ======================================== */
+
+@media (max-width: 991px) {
+
+  .section {
+    padding: var(--space-xl) 0;
+  }
+
+}
+
+@media (max-width: 768px) {
+
+  .section {
+    padding: 48px 0;
+  }
+
+  h1 {
+    letter-spacing: -0.5px;
+  }
+
+  .btn {
+    padding: 12px 18px;
+  }
+
+}
+
+@media (max-width: 576px) {
+
+  body {
+    font-size: 14px;
+  }
+
+  .section {
+    padding: 40px 0;
+  }
+
+  h2 {
+    font-size: 2rem;
+  }
+
+  .eyebrow {
+    font-size: 0.65rem;
+    letter-spacing: 2px;
+  }
+
+}

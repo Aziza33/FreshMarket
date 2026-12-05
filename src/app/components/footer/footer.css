@@ -1,0 +1,261 @@
+/* ========================================
+   FRESHMARKET FOOTER
+   Organic Mediterranean Premium
+   ======================================== */
+
+:host {
+  display: block;
+}
+
+.freshmarket-footer {
+  background-color: var(--color-footer);
+  color: var(--color-text-secondary);
+  border-top: 1px solid var(--color-sage-border);
+}
+
+
+/* ========================================
+   STRUCTURE PRINCIPALE
+   ======================================== */
+
+.footer-main {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 1fr 1fr;
+  align-items: start;
+  gap: 32px;
+  padding: 28px 0 20px;
+}
+
+
+/* ========================================
+   IDENTITE DE MARQUE
+   ======================================== */
+
+.footer-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.footer-brand a {
+  display: inline-block;
+}
+
+.footer-logo {
+  display: block;
+  width: 190px;
+  height: auto;
+  transition: opacity var(--transition);
+}
+
+.footer-brand a:hover .footer-logo {
+  opacity: 0.8;
+}
+
+.footer-brand p {
+  margin: 8px 0 0;
+  color: var(--color-text-secondary);
+  font-size: 0.8rem;
+  line-height: 1.6;
+}
+
+
+/* ========================================
+   COLONNES
+   ======================================== */
+
+.footer-column {
+  padding-top: 5px;
+}
+
+.footer-title {
+  margin: 0 0 12px;
+  color: var(--color-primary);
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+}
+
+
+/* ========================================
+   LIENS DE NAVIGATION
+   ======================================== */
+
+.footer-links {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.footer-links li {
+  margin-bottom: 5px;
+}
+
+.footer-links li:last-child {
+  margin-bottom: 0;
+}
+
+.footer-links a {
+  display: inline-block;
+  color: var(--color-text-secondary);
+  font-size: 0.8rem;
+  font-weight: 500;
+  line-height: 1.7;
+  text-decoration: none;
+  transition: color var(--transition);
+}
+
+.footer-links a:hover {
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+
+/* ========================================
+   PROMOTIONS
+   ======================================== */
+
+.footer-links .promotion-link {
+  color: var(--color-promotion);
+  font-weight: 700;
+}
+
+.footer-links .promotion-link:hover {
+  color: var(--color-promotion);
+}
+
+
+/* ========================================
+   PARTIE INFERIEURE
+   ======================================== */
+
+.footer-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 0;
+  border-top: 1px solid var(--color-sage-border);
+  color: var(--color-text-secondary);
+  font-size: 0.72rem;
+}
+
+.footer-copyright {
+  line-height: 1.6;
+}
+
+
+/* ========================================
+   SIGNATURE
+   ======================================== */
+
+.footer-signature {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-primary);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.footer-signature i {
+  font-size: 1rem;
+}
+
+
+/* ========================================
+   ACCESSIBILITE
+   ======================================== */
+
+.freshmarket-footer a:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 4px;
+  border-radius: var(--radius-sm);
+}
+
+
+/* ========================================
+   TABLETTE
+   ======================================== */
+
+@media (max-width: 991px) {
+
+  .footer-main {
+    grid-template-columns: 1.4fr 1fr 1fr 1fr;
+    gap: 20px;
+    padding: 24px 0 18px;
+  }
+
+  .footer-logo {
+    width: 165px;
+  }
+
+}
+
+
+/* ========================================
+   MOBILE
+   ======================================== */
+
+@media (max-width: 767px) {
+
+  .footer-main {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+    padding: 24px 0;
+  }
+
+  .footer-logo {
+    width: 175px;
+  }
+
+  .footer-column {
+    padding-top: 0;
+  }
+
+  .footer-bottom {
+    flex-direction: column;
+    text-align: center;
+    gap: 6px;
+  }
+
+}
+
+
+/* ========================================
+   PETITS ECRANS
+   ======================================== */
+
+@media (max-width: 576px) {
+
+  .footer-main {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+    padding: 20px 0;
+  }
+
+  .footer-brand {
+    grid-column: 1 / -1;
+    align-items: center;
+    text-align: center;
+  }
+
+  .footer-logo {
+    width: 160px;
+  }
+
+  .footer-brand p {
+    margin-top: 4px;
+  }
+
+  .footer-title {
+    margin-bottom: 8px;
+  }
+
+  .footer-bottom {
+    padding: 12px 0;
+  }
+
+}

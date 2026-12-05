@@ -1,0 +1,249 @@
+<section class="login-section">
+
+  <div class="container">
+
+    <div class="login-layout">
+
+      <!-- PHOTOGRAPHIE -->
+
+      <div class="login-visual">
+
+        <img
+          src="images/categories/fruits.png"
+          alt="Sélection de fruits frais"
+          class="login-image"
+        />
+
+        <div class="visual-overlay">
+
+          <span class="visual-eyebrow">
+            L'esprit FreshMarket
+          </span>
+
+          <h2>
+            Le goût des<br>
+            choses vraies.
+          </h2>
+
+          <p>
+            Du producteur à votre table.
+          </p>
+
+        </div>
+
+      </div>
+
+      <!-- FORMULAIRE -->
+
+      <div class="login-panel">
+
+        <a routerLink="/" class="login-logo">
+
+          <img
+            src="images/brand/logo.svg"
+            alt="FreshMarket"
+          />
+
+        </a>
+
+        <div class="login-heading">
+
+          <span class="eyebrow">
+            Votre espace personnel
+          </span>
+
+          <h1>Heureux de vous retrouver.</h1>
+
+          <p>
+            Connectez-vous pour profiter de votre espace
+            FreshMarket.
+          </p>
+
+        </div>
+
+        @if (error()) {
+
+          <div class="login-error" role="alert">
+
+            <i class="bi bi-exclamation-circle"></i>
+
+            <span>{{ error() }}</span>
+
+          </div>
+
+        }
+
+        <form
+          [formGroup]="loginForm"
+          (ngSubmit)="onSubmit()"
+          novalidate
+        >
+
+          <!-- EMAIL -->
+
+          <div class="form-group">
+
+            <label for="email">
+              Adresse email
+            </label>
+
+            <div class="input-wrapper">
+
+              <i class="bi bi-envelope input-icon"></i>
+
+              <input
+                id="email"
+                type="email"
+                formControlName="email"
+                placeholder="vous@exemple.fr"
+                autocomplete="email"
+                [class.invalid]="
+                  loginForm.controls.email.invalid &&
+                  loginForm.controls.email.touched
+                "
+              />
+
+            </div>
+
+            @if (
+              loginForm.controls.email.touched &&
+              loginForm.controls.email.hasError('required')
+            ) {
+
+              <small class="validation-error">
+                L'adresse email est obligatoire.
+              </small>
+
+            }
+
+            @if (
+              loginForm.controls.email.touched &&
+              loginForm.controls.email.hasError('email')
+            ) {
+
+              <small class="validation-error">
+                Veuillez saisir une adresse email valide.
+              </small>
+
+            }
+
+          </div>
+
+          <!-- MOT DE PASSE -->
+
+          <div class="form-group">
+
+            <label for="password">
+              Mot de passe
+            </label>
+
+            <div class="input-wrapper">
+
+              <i class="bi bi-lock input-icon"></i>
+
+              <input
+                id="password"
+                [type]="showPassword() ? 'text' : 'password'"
+                formControlName="password"
+                placeholder="Votre mot de passe"
+                autocomplete="current-password"
+                [class.invalid]="
+                  loginForm.controls.password.invalid &&
+                  loginForm.controls.password.touched
+                "
+              />
+
+              <button
+                type="button"
+                class="password-toggle"
+                (click)="togglePassword()"
+                [attr.aria-label]="
+                  showPassword()
+                    ? 'Masquer le mot de passe'
+                    : 'Afficher le mot de passe'
+                "
+              >
+
+                <i
+                  class="bi"
+                  [class.bi-eye]="!showPassword()"
+                  [class.bi-eye-slash]="showPassword()"
+                ></i>
+
+              </button>
+
+            </div>
+
+            @if (
+              loginForm.controls.password.touched &&
+              loginForm.controls.password.hasError('required')
+            ) {
+
+              <small class="validation-error">
+                Le mot de passe est obligatoire.
+              </small>
+
+            }
+
+          </div>
+
+          <!-- BOUTON CONNEXION -->
+
+          <button
+            type="submit"
+            class="login-button"
+            [disabled]="loading()"
+          >
+
+            @if (loading()) {
+
+              <span
+                class="spinner-border spinner-border-sm"
+                aria-hidden="true"
+              ></span>
+
+              Connexion en cours...
+
+            } @else {
+
+              Se connecter
+
+              <i class="bi bi-arrow-right"></i>
+
+            }
+
+          </button>
+
+        </form>
+
+        <div class="register-section">
+
+          <p>
+            Vous découvrez FreshMarket ?
+          </p>
+
+          <a
+            routerLink="/register"
+            class="register-link"
+          >
+            Créer un compte
+            <i class="bi bi-arrow-right"></i>
+          </a>
+
+        </div>
+
+        <a routerLink="/" class="back-link">
+
+          <i class="bi bi-arrow-left"></i>
+
+          Retour à l'accueil
+
+        </a>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</section>

@@ -1,0 +1,350 @@
+<!-- HERO SECTION -->
+
+<section class="hero">
+  <img
+    class="hero-background"
+    src="images/hero/market.png"
+    alt=""
+    fetchpriority="high"
+  />
+
+  <div class="hero-content">
+    <span class="hero-eyebrow">
+      Votre marché au naturel
+    </span>
+
+    <h1>FreshMarket.</h1>
+
+    <p class="hero-slogan">
+      Le goût des choses vraies.
+    </p>
+
+    <div class="hero-underline" aria-hidden="true"></div>
+
+    <p class="hero-description">
+      Fruits, légumes et épices sélectionnés avec soin,
+      pour une alimentation saine et gourmande.
+    </p>
+
+    <a routerLink="/products" class="hero-button">
+      Explorer le marché
+      <i class="bi bi-arrow-right" aria-hidden="true"></i>
+    </a>
+  </div>
+</section>
+
+<!-- ENGAGEMENTS -->
+
+<section class="commitments-bar">
+  <div class="container">
+    <div class="commitments-grid">
+
+      <!-- Parcourir les engagements de FreshMarket -->
+      @for (commitment of commitments; track commitment.title) {
+        <div class="commitment">
+          <i
+            class="bi"
+            [class]="commitment.icon"
+            aria-hidden="true"
+          ></i>
+
+          <div>
+            <h3>{{ commitment.title }}</h3>
+            <p>{{ commitment.description }}</p>
+          </div>
+        </div>
+      }
+
+    </div>
+  </div>
+</section>
+
+<!-- CATEGORIES DYNAMIQUES -->
+
+<section id="categories" class="section categories-section">
+  <div class="container">
+
+    <div class="section-heading">
+      <span class="eyebrow">
+        Explorez notre univers
+      </span>
+
+      <h2>Les étals du marché</h2>
+
+      <p>
+        Des couleurs, des saveurs et des produits
+        à découvrir au fil de vos envies.
+      </p>
+    </div>
+
+    <!-- CHARGEMENT DES CATEGORIES -->
+
+    @if (loadingCategories()) {
+
+      <div class="text-center py-5">
+        <div class="spinner-border text-success" role="status">
+          <span class="visually-hidden">
+            Chargement des catégories...
+          </span>
+        </div>
+      </div>
+
+    } @else if (categoriesError()) {
+
+      <!-- ERREUR DE RECUPERATION -->
+
+      <div class="alert alert-warning" role="alert">
+        {{ categoriesError() }}
+      </div>
+
+      <button
+        type="button"
+        class="btn btn-outline-primary"
+        (click)="loadCategories()"
+      >
+        Réessayer
+      </button>
+
+    } @else {
+
+      <!-- AFFICHAGE DES CATEGORIES DEPUIS JSON SERVER -->
+
+      <div class="row g-4">
+
+        @for (category of categories(); track category.id) {
+          <div class="col-md-4">
+
+            <!-- Redirection vers le catalogue filtré par catégorie -->
+
+            <a
+              routerLink="/products"
+              [queryParams]="{ category: category.name }"
+              class="category-card"
+            >
+
+              <div class="category-image">
+                <img
+                  [src]="category.image"
+                  [alt]="category.name"
+                  loading="lazy"
+                />
+              </div>
+
+              <div class="category-content">
+                <div>
+                  <h3>{{ category.name }}</h3>
+                  <p>{{ category.description }}</p>
+                </div>
+
+                <span class="category-arrow">
+                  <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+                </span>
+              </div>
+
+            </a>
+          </div>
+
+        } @empty {
+
+          <!-- Message si aucune catégorie n'existe -->
+
+          <p class="text-center">
+            Aucune catégorie disponible actuellement.
+          </p>
+
+        }
+
+      </div>
+
+    }
+
+  </div>
+</section>
+
+<!-- COUPS DE COEUR -->
+
+<section class="section featured-section">
+  <div class="container">
+
+    <div class="featured-heading">
+      <div>
+        <span class="eyebrow">
+          Notre sélection
+        </span>
+
+        <h2>Les coups de cœur du marché</h2>
+
+        <p>
+          Des produits à découvrir et à savourer.
+        </p>
+      </div>
+
+      <a routerLink="/products" class="text-link">
+        Voir tous les produits
+        <i class="bi bi-arrow-right" aria-hidden="true"></i>
+      </a>
+    </div>
+
+    <!-- CHARGEMENT DES PRODUITS -->
+
+    @if (loading()) {
+
+      <div class="text-center py-5">
+        <div
+          class="spinner-border text-success"
+          role="status"
+        >
+          <span class="visually-hidden">
+            Chargement...
+          </span>
+        </div>
+      </div>
+
+    } @else if (error()) {
+
+      <!-- ERREUR DE RECUPERATION DES PRODUITS -->
+
+      <div class="alert alert-warning" role="alert">
+        {{ error() }}
+      </div>
+
+      <button
+        type="button"
+        class="btn btn-outline-primary"
+        (click)="loadFeaturedProducts()"
+      >
+        Réessayer
+      </button>
+
+    } @else {
+
+      <!-- Réutilisation du composant ProductCard -->
+
+      <div class="row g-4">
+
+        @for (product of featuredProducts(); track product.id) {
+          <div class="col-sm-6 col-lg-3">
+            <app-product-card [product]="product" />
+          </div>
+        } @empty {
+          <p class="text-center">
+            Aucun produit disponible actuellement.
+          </p>
+        }
+
+      </div>
+
+    }
+
+  </div>
+</section>
+
+<!-- SELECTION BIO -->
+
+<section class="organic-section">
+  <div class="container organic-content">
+
+    <div>
+      <span class="eyebrow">
+        Cultivons le naturel
+      </span>
+
+      <h2>
+        Le bio,
+        <em>tout naturellement.</em>
+      </h2>
+
+      <p>
+        Découvrez notre sélection de produits issus
+        de l’agriculture biologique et faites le plein
+        de saveurs.
+      </p>
+
+      <!-- Redirection vers les produits biologiques -->
+
+      <a
+        routerLink="/products"
+        [queryParams]="{ organic: true }"
+        class="btn btn-outline-primary"
+      >
+        Découvrir les produits bio
+        <i class="bi bi-arrow-right" aria-hidden="true"></i>
+      </a>
+    </div>
+
+    <div class="organic-symbol">
+      <i class="bi bi-flower1" aria-hidden="true"></i>
+      <span>FreshMarket</span>
+      <small>Sélection bio</small>
+    </div>
+
+  </div>
+</section>
+
+<!-- PRODUCTEURS -->
+
+<section class="producer-section">
+
+  <div class="producer-image">
+    <img
+      src="images/producers/farmer.png"
+      alt="Producteur récoltant des légumes"
+      loading="lazy"
+    />
+  </div>
+
+  <div class="producer-content">
+    <span class="eyebrow">
+      Des femmes et des hommes
+    </span>
+
+    <h2>
+      Derrière chaque produit,
+      <em>une histoire.</em>
+    </h2>
+
+    <p>
+      FreshMarket valorise les producteurs,
+      leurs savoir-faire et l’origine des produits.
+    </p>
+
+    <p>
+      Parce que bien manger commence aussi
+      par savoir d’où viennent les aliments
+      que nous choisissons.
+    </p>
+
+    <a routerLink="/products" class="btn btn-primary">
+      Découvrir leurs produits
+      <i class="bi bi-arrow-right" aria-hidden="true"></i>
+    </a>
+  </div>
+
+</section>
+
+<!-- APPEL A L'ACTION -->
+
+<section class="section final-section">
+  <div class="container">
+
+    <span class="eyebrow">
+      Votre marché au quotidien
+    </span>
+
+    <h2>
+      Et si on mangeait
+      <em>mieux, ensemble ?</em>
+    </h2>
+
+    <p>
+      Retrouvez toutes les saveurs du marché,
+      où que vous soyez.
+    </p>
+
+    <a routerLink="/products" class="btn btn-primary">
+      Faire mon marché
+      <i class="bi bi-arrow-right" aria-hidden="true"></i>
+    </a>
+
+  </div>
+</section>

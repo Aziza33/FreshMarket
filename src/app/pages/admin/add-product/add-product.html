@@ -1,0 +1,34 @@
+<div class="add-product-page">
+
+  <nav class="admin-breadcrumb" aria-label="Fil d’Ariane">
+    <a routerLink="/admin">Administration</a>
+    <i class="bi bi-chevron-right" aria-hidden="true"></i>
+    <a routerLink="/admin/products">Produits</a>
+    <i class="bi bi-chevron-right" aria-hidden="true"></i>
+    <span aria-current="page">Ajouter</span>
+  </nav>
+
+  <div class="page-heading">
+    <div>
+      <span class="eyebrow">Gestion du marché</span>
+
+      <h1>Ajouter un produit</h1>
+
+      <p>
+        Complétez les informations de votre nouveau produit.
+      </p>
+    </div>
+
+    <a routerLink="/admin/products" class="back-link">
+      <i class="bi bi-arrow-left" aria-hidden="true"></i>
+      Retour aux produits
+    </a>
+  </div>
+
+  <app-product-form
+    [saving]="saving()"
+    [error]="error()"
+    (saveProduct)="addProduct($event)"
+  />
+
+</div>

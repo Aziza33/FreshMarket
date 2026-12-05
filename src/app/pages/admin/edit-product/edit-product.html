@@ -1,0 +1,70 @@
+<div class="edit-product-page">
+
+  <nav class="admin-breadcrumb" aria-label="Fil d’Ariane">
+    <a routerLink="/admin">Administration</a>
+    <i class="bi bi-chevron-right" aria-hidden="true"></i>
+
+    <a routerLink="/admin/products">Produits</a>
+    <i class="bi bi-chevron-right" aria-hidden="true"></i>
+
+    <span aria-current="page">Modifier</span>
+  </nav>
+
+  <div class="page-heading">
+    <div>
+      <span class="eyebrow">Gestion du marché</span>
+
+      <h1>Modifier un produit</h1>
+
+      @if (product(); as currentProduct) {
+        <p>
+          Modifiez les informations de {{ currentProduct.name }}.
+        </p>
+      } @else {
+        <p>Actualisez les informations de votre produit.</p>
+      }
+    </div>
+
+    <a routerLink="/admin/products" class="back-link">
+      <i class="bi bi-arrow-left" aria-hidden="true"></i>
+      Retour aux produits
+    </a>
+  </div>
+
+  @if (loading()) {
+
+    <div class="loading-state" role="status">
+      <div class="spinner-border text-success" aria-hidden="true"></div>
+      <p>Chargement du produit...</p>
+    </div>
+
+  } @else if (loadError()) {
+
+    <div class="error-state" role="alert">
+      <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+
+      <h2>Produit inaccessible</h2>
+
+      <p>{{ loadError() }}</p>
+
+      <button
+        type="button"
+        class="btn btn-outline-primary"
+        (click)="loadProduct()"
+      >
+        Réessayer
+      </button>
+    </div>
+
+  } @else if (product(); as currentProduct) {
+
+    <app-product-form
+      [initialProduct]="currentProduct"
+      [saving]="saving()"
+      [error]="error()"
+      (saveProduct)="updateProduct($event)"
+    />
+
+  }
+
+</div>

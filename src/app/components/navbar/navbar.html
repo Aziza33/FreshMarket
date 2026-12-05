@@ -1,0 +1,361 @@
+<header class="freshmarket-header">
+
+  <!-- BANDEAU SUPERIEUR -->
+
+  <div class="announcement-bar">
+    <i class="bi bi-flower1"></i>
+    <span>
+      Du producteur à votre table — Cultivons le naturel.
+    </span>
+  </div>
+
+  <!-- NAVBAR PRINCIPALE -->
+
+  <div class="navbar-main">
+    <div class="container navbar-grid">
+
+      <!-- MENU MOBILE -->
+
+      <button
+        type="button"
+        class="mobile-menu-button"
+        (click)="toggleMenu()"
+        [attr.aria-expanded]="menuOpen()"
+        aria-controls="main-navigation"
+        aria-label="Ouvrir ou fermer le menu"
+      >
+        <i
+          class="bi"
+          [class.bi-list]="!menuOpen()"
+          [class.bi-x-lg]="menuOpen()"
+        ></i>
+      </button>
+
+      <!-- RECHERCHE -->
+
+      <form
+        class="search-form"
+        (ngSubmit)="searchProducts()"
+      >
+        <input
+          type="search"
+          name="search"
+          [(ngModel)]="searchTerm"
+          placeholder="Rechercher un produit..."
+          aria-label="Rechercher un produit"
+        />
+
+        <button
+          type="submit"
+          aria-label="Lancer la recherche"
+        >
+          <i class="bi bi-search"></i>
+        </button>
+      </form>
+
+      <!-- LOGO -->
+
+      <a
+        routerLink="/"
+        class="navbar-brand"
+        (click)="closeMenu()"
+      >
+        <img
+          src="images/brand/logo.png"
+          alt="FreshMarket"
+        />
+      </a>
+
+      <!-- ESPACE UTILISATEUR -->
+
+      <div class="navbar-actions">
+
+        @if (currentUser(); as user) {
+
+          <!-- UTILISATEUR CONNECTE -->
+
+          <div
+            class="account-container"
+            (click)="$event.stopPropagation()"
+          >
+
+            <button
+              type="button"
+              class="account-button"
+              (click)="toggleAccountMenu($event)"
+              [attr.aria-expanded]="accountMenuOpen()"
+              aria-controls="account-dropdown"
+            >
+
+              <!-- AVATAR -->
+
+              <span class="user-avatar">
+
+                @if (isAdmin()) {
+                  <i class="bi bi-shield-check"></i>
+                } @else {
+                  {{ initials() }}
+                }
+
+                <span
+                  class="avatar-status"
+                  aria-hidden="true"
+                ></span>
+
+              </span>
+
+              <!-- INFORMATIONS UTILISATEUR -->
+
+              <span class="account-info">
+
+                <span class="account-name">
+                  Bonjour, {{ user.firstName }}
+                </span>
+
+                <span class="account-status">
+
+                  <span class="status-dot"></span>
+
+                  @if (isAdmin()) {
+                    Administrateur
+                  } @else {
+                    En ligne
+                  }
+
+                </span>
+
+              </span>
+
+              <i
+                class="bi bi-chevron-down account-chevron"
+                [class.rotated]="accountMenuOpen()"
+              ></i>
+
+            </button>
+
+            <!-- MENU DEROULANT -->
+
+            @if (accountMenuOpen()) {
+
+              <div
+                id="account-dropdown"
+                class="account-dropdown"
+              >
+
+                <div class="dropdown-header">
+
+                  <span class="dropdown-user-name">
+                    {{ user.firstName }} {{ user.lastName }}
+                  </span>
+
+                  <span class="dropdown-email">
+                    {{ user.email }}
+                  </span>
+
+                  <span class="dropdown-role">
+
+                    @if (isAdmin()) {
+                      <i class="bi bi-shield-check"></i>
+                      Administrateur
+                    } @else {
+                      <i class="bi bi-person-check"></i>
+                      Client FreshMarket
+                    }
+
+                  </span>
+
+                </div>
+
+                <div class="dropdown-divider"></div>
+
+                @if (isAdmin()) {
+
+                  <a
+                    routerLink="/admin"
+                    class="dropdown-link"
+                    (click)="closeMenu()"
+                  >
+                    <i class="bi bi-grid"></i>
+                    Administration
+                  </a>
+
+                }
+
+                <a
+                  routerLink="/products"
+                  class="dropdown-link"
+                  (click)="closeMenu()"
+                >
+                  <i class="bi bi-basket"></i>
+                  Explorer le marché
+                </a>
+
+                <div class="dropdown-divider"></div>
+
+                <button
+                  type="button"
+                  class="dropdown-link logout-link"
+                  (click)="logout()"
+                >
+                  <i class="bi bi-box-arrow-right"></i>
+                  Se déconnecter
+                </button>
+
+              </div>
+
+            }
+
+          </div>
+
+        } @else {
+
+          <!-- VISITEUR NON CONNECTE -->
+
+          <a
+            routerLink="/login"
+            class="action-link"
+            (click)="closeMenu()"
+          >
+            <i class="bi bi-person"></i>
+            <span>Connexion</span>
+          </a>
+
+        }
+
+        <!-- PANIER -->
+
+        @if (!isAdmin()) {
+
+          <button
+            type="button"
+            class="action-link cart-button"
+            aria-label="Panier, bientôt disponible"
+            disabled
+          >
+            <span class="cart-icon">
+              <i class="bi bi-bag"></i>
+              <span class="cart-count">0</span>
+            </span>
+
+            <span>Panier</span>
+          </button>
+
+        }
+
+      </div>
+
+    </div>
+  </div>
+
+  <!-- NAVIGATION PRINCIPALE -->
+
+  <nav
+    id="main-navigation"
+    class="navbar-navigation"
+    [class.menu-open]="menuOpen()"
+    aria-label="Navigation principale"
+  >
+
+    <div class="container">
+
+      <ul class="navigation-links">
+
+        <!-- ACCUEIL -->
+
+        <li>
+          <a
+            routerLink="/"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: true }"
+            (click)="closeMenu()"
+          >
+            Accueil
+          </a>
+        </li>
+
+        <!-- CATALOGUE -->
+
+        <li>
+          <a
+            routerLink="/products"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: true }"
+            (click)="closeMenu()"
+          >
+            Le marché
+          </a>
+        </li>
+
+        <!-- CATEGORIES DYNAMIQUES -->
+
+        @for (category of categories(); track category.id) {
+
+          <li>
+            <a
+              routerLink="/products"
+              [queryParams]="{ category: category.name }"
+              routerLinkActive="active"
+              [routerLinkActiveOptions]="{ exact: true }"
+              (click)="closeMenu()"
+            >
+              {{ category.name }}
+            </a>
+          </li>
+
+        }
+
+        <!-- PRODUITS BIO -->
+
+        <li>
+          <a
+            routerLink="/products"
+            [queryParams]="{ organic: true }"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: true }"
+            (click)="closeMenu()"
+          >
+            <i class="bi bi-flower1"></i>
+            Bio
+          </a>
+        </li>
+
+        <!-- PROMOTIONS -->
+
+        <li>
+          <a
+            routerLink="/products"
+            [queryParams]="{ promotions: true }"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: true }"
+            class="promotion-link"
+            (click)="closeMenu()"
+          >
+            Promotions
+          </a>
+        </li>
+
+        <!-- LIEN ADMINISTRATION -->
+
+        @if (isAdmin()) {
+
+          <li>
+            <a
+              routerLink="/admin"
+              routerLinkActive="active"
+              class="admin-link"
+              (click)="closeMenu()"
+            >
+              <i class="bi bi-grid"></i>
+              Administration
+            </a>
+          </li>
+
+        }
+
+      </ul>
+
+    </div>
+
+  </nav>
+
+</header>

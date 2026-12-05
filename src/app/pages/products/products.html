@@ -1,0 +1,639 @@
+<!-- FIL D'ARIANE -->
+
+<div class="breadcrumb-section">
+
+  <div class="container">
+
+    <nav aria-label="Fil d'Ariane">
+
+      <a routerLink="/">Accueil</a>
+
+      <i class="bi bi-chevron-right"></i>
+
+      <span aria-current="page">Le marché</span>
+
+    </nav>
+
+  </div>
+
+</div>
+
+
+<!-- EN-TETE DU CATALOGUE -->
+
+<section class="catalog-header">
+
+  <div class="container">
+
+    <span class="eyebrow">
+      Fraîcheur & authenticité
+    </span>
+
+    <h1>Le marché</h1>
+
+    <p>
+      Retrouvez le goût des choses vraies à travers
+      notre sélection de fruits, légumes et épices.
+    </p>
+
+  </div>
+
+</section>
+
+
+<!-- CATALOGUE -->
+
+<section class="catalog-section">
+
+  <div class="container">
+
+    <!-- CHARGEMENT -->
+
+    @if (loading()) {
+
+      <div class="catalog-state" role="status">
+
+        <div class="spinner-border"></div>
+
+        <p>Nous préparons votre marché...</p>
+
+      </div>
+
+    }
+
+
+    <!-- ERREUR -->
+
+    @else if (error()) {
+
+      <div class="catalog-state" role="alert">
+
+        <i class="bi bi-exclamation-circle state-icon"></i>
+
+        <h2>Une petite interruption</h2>
+
+        <p>{{ error() }}</p>
+
+        <button
+          type="button"
+          class="btn btn-primary"
+          (click)="loadProducts()"
+        >
+          Réessayer
+        </button>
+
+      </div>
+
+    }
+
+
+    <!-- CONTENU -->
+
+    @else {
+
+      <button
+        type="button"
+        class="mobile-filter-button"
+        (click)="toggleFilters()"
+        [attr.aria-expanded]="filtersOpen()"
+        aria-controls="catalog-filters"
+      >
+
+        <i class="bi bi-sliders"></i>
+
+        Filtres
+
+        @if (activeFiltersCount() > 0) {
+
+          <span class="filter-count">
+            {{ activeFiltersCount() }}
+          </span>
+
+        }
+
+      </button>
+
+
+      <div class="catalog-layout">
+
+        <!-- FILTRES -->
+
+        <aside
+          id="catalog-filters"
+          class="filters-sidebar"
+          [class.filters-open]="filtersOpen()"
+        >
+
+          <div class="filters-header">
+
+            <h2>
+              <i class="bi bi-sliders"></i>
+              Filtres
+            </h2>
+
+            <button
+              type="button"
+              class="reset-link"
+              (click)="resetFilters()"
+            >
+              Réinitialiser
+            </button>
+
+          </div>
+
+
+          <!-- RECHERCHE -->
+
+          <div class="filter-group">
+
+            <label
+              class="filter-title"
+              for="product-search"
+            >
+              Rechercher
+            </label>
+
+            <div class="filter-search">
+
+              <i class="bi bi-search"></i>
+
+              <input
+                id="product-search"
+                type="search"
+                placeholder="Un produit, une origine..."
+                [ngModel]="search()"
+                (ngModelChange)="updateSearch($event)"
+              />
+
+            </div>
+
+          </div>
+
+
+          <!-- CATEGORIES -->
+
+          <div class="filter-group">
+
+            <h3 class="filter-title">
+              Catégories
+            </h3>
+
+            <label class="category-option">
+
+              <input
+                type="radio"
+                name="category"
+                value=""
+                [ngModel]="selectedCategory()"
+                (ngModelChange)="updateCategory($event)"
+              />
+
+              <span>Tous les produits</span>
+
+            </label>
+
+
+            @for (category of categories(); track category) {
+
+              <label class="category-option">
+
+                <input
+                  type="radio"
+                  name="category"
+                  [value]="category"
+                  [ngModel]="selectedCategory()"
+                  (ngModelChange)="updateCategory($event)"
+                />
+
+                <span>{{ category }}</span>
+
+              </label>
+
+            }
+
+          </div>
+
+
+          <!-- PRIX -->
+
+          <div class="filter-group">
+
+            <label
+              class="filter-title"
+              for="max-price"
+            >
+              Prix maximum
+            </label>
+
+            <input
+              id="max-price"
+              type="range"
+              class="form-range"
+              min="0"
+              [max]="catalogMaxPrice()"
+              step="0.5"
+              [ngModel]="maxPrice()"
+              (ngModelChange)="updateMaxPrice($event)"
+            />
+
+            <div class="price-range-labels">
+
+              <span>0 €</span>
+
+              <strong>{{ maxPrice() }} €</strong>
+
+            </div>
+
+          </div>
+
+
+          <!-- SELECTIONS -->
+
+          <div class="filter-group">
+
+            <h3 class="filter-title">
+              Nos sélections
+            </h3>
+
+
+            <!-- BIO -->
+
+            <label class="selection-option">
+
+              <input
+                type="checkbox"
+                [ngModel]="organicOnly()"
+                (ngModelChange)="updateOrganic($event)"
+              />
+
+              <i class="bi bi-flower1"></i>
+
+              <span>Produits bio</span>
+
+            </label>
+
+
+            <!-- PROMOTIONS -->
+
+            <label class="selection-option">
+
+              <input
+                type="checkbox"
+                [ngModel]="promotionsOnly()"
+                (ngModelChange)="updatePromotions($event)"
+              />
+
+              <i class="bi bi-tag promotion-icon"></i>
+
+              <span>Promotions</span>
+
+            </label>
+
+
+            <!-- DISPONIBILITE -->
+
+            <label class="selection-option">
+
+              <input
+                type="checkbox"
+                [ngModel]="availableOnly()"
+                (ngModelChange)="updateAvailability($event)"
+              />
+
+              <i class="bi bi-check-circle"></i>
+
+              <span>Produits disponibles</span>
+
+            </label>
+
+          </div>
+
+
+          <button
+            type="button"
+            class="btn btn-outline-primary w-100"
+            (click)="resetFilters()"
+          >
+            Effacer les filtres
+          </button>
+
+
+          <button
+            type="button"
+            class="btn btn-primary mobile-apply-button"
+            (click)="closeFilters()"
+          >
+            Voir les {{ totalProducts() }} produits
+          </button>
+
+        </aside>
+
+
+        <!-- RESULTATS -->
+
+        <div class="catalog-results">
+
+          <!-- BARRE DE RESULTATS -->
+
+          <div class="results-toolbar">
+
+            <div class="results-count" aria-live="polite">
+
+              <strong>{{ totalProducts() }}</strong>
+
+              {{ totalProducts() === 1 ? 'produit' : 'produits' }}
+
+              @if (selectedCategory()) {
+
+                <span>
+                  — {{ selectedCategory() }}
+                </span>
+
+              }
+
+            </div>
+
+
+            <!-- TRI -->
+
+            <div class="sort-control">
+
+              <label for="product-sort">
+                Trier par
+              </label>
+
+              <select
+                id="product-sort"
+                class="form-select"
+                [ngModel]="sort()"
+                (ngModelChange)="updateSort($event)"
+              >
+
+                <option value="default">
+                  Notre sélection
+                </option>
+
+                <option value="price-asc">
+                  Prix croissant
+                </option>
+
+                <option value="price-desc">
+                  Prix décroissant
+                </option>
+
+                <option value="name-asc">
+                  Nom : A à Z
+                </option>
+
+                <option value="name-desc">
+                  Nom : Z à A
+                </option>
+
+              </select>
+
+            </div>
+
+          </div>
+
+
+          <!-- FILTRES ACTIFS -->
+
+          @if (activeFiltersCount() > 0) {
+
+            <div class="active-filters">
+
+              @if (search()) {
+
+                <button
+                  type="button"
+                  class="filter-chip"
+                  (click)="updateSearch('')"
+                >
+
+                  {{ search() }}
+
+                  <i class="bi bi-x"></i>
+
+                </button>
+
+              }
+
+
+              @if (selectedCategory()) {
+
+                <button
+                  type="button"
+                  class="filter-chip"
+                  (click)="updateCategory('')"
+                >
+
+                  {{ selectedCategory() }}
+
+                  <i class="bi bi-x"></i>
+
+                </button>
+
+              }
+
+
+              @if (maxPrice() < catalogMaxPrice()) {
+
+                <button
+                  type="button"
+                  class="filter-chip"
+                  (click)="updateMaxPrice(catalogMaxPrice())"
+                >
+
+                  Jusqu'à {{ maxPrice() }} €
+
+                  <i class="bi bi-x"></i>
+
+                </button>
+
+              }
+
+
+              @if (organicOnly()) {
+
+                <button
+                  type="button"
+                  class="filter-chip"
+                  (click)="updateOrganic(false)"
+                >
+
+                  Bio
+
+                  <i class="bi bi-x"></i>
+
+                </button>
+
+              }
+
+
+              @if (promotionsOnly()) {
+
+                <button
+                  type="button"
+                  class="filter-chip"
+                  (click)="updatePromotions(false)"
+                >
+
+                  Promotions
+
+                  <i class="bi bi-x"></i>
+
+                </button>
+
+              }
+
+
+              @if (availableOnly()) {
+
+                <button
+                  type="button"
+                  class="filter-chip"
+                  (click)="updateAvailability(false)"
+                >
+
+                  Disponibles
+
+                  <i class="bi bi-x"></i>
+
+                </button>
+
+              }
+
+            </div>
+
+          }
+
+
+          <!-- LISTE DES PRODUITS -->
+
+          @if (totalProducts() > 0) {
+
+            <div class="products-grid">
+
+              @for (
+                product of paginatedProducts();
+                track product.id
+              ) {
+
+                <app-product-card
+                  [product]="product"
+                />
+
+              }
+
+            </div>
+
+
+            <!-- PAGINATION -->
+
+            @if (totalPages() > 1) {
+
+              <nav
+                class="catalog-pagination"
+                aria-label="Pagination du catalogue"
+              >
+
+                <button
+                  type="button"
+                  class="pagination-button"
+                  [disabled]="currentPage() === 1"
+                  (click)="previousPage()"
+                  aria-label="Page précédente"
+                >
+
+                  <i class="bi bi-chevron-left"></i>
+
+                </button>
+
+
+                @for (page of pages(); track page) {
+
+                  <button
+                    type="button"
+                    class="pagination-button"
+                    [class.active]="currentPage() === page"
+                    [attr.aria-current]="
+                      currentPage() === page ? 'page' : null
+                    "
+                    (click)="goToPage(page)"
+                  >
+
+                    {{ page }}
+
+                  </button>
+
+                }
+
+
+                <button
+                  type="button"
+                  class="pagination-button"
+                  [disabled]="currentPage() === totalPages()"
+                  (click)="nextPage()"
+                  aria-label="Page suivante"
+                >
+
+                  <i class="bi bi-chevron-right"></i>
+
+                </button>
+
+              </nav>
+
+            }
+
+            <p class="pagination-summary">
+
+              Page {{ currentPage() }}
+              sur {{ totalPages() }}
+
+            </p>
+
+          }
+
+
+          <!-- AUCUN RESULTAT -->
+
+          @else {
+
+            <div class="empty-state">
+
+              <div class="empty-icon">
+
+                <i class="bi bi-basket2"></i>
+
+              </div>
+
+              <h2>Le panier est encore vide...</h2>
+
+              <p>
+                Aucun produit ne correspond à vos critères.
+                Essayez de modifier votre recherche ou vos filtres.
+              </p>
+
+              <button
+                type="button"
+                class="btn btn-primary"
+                (click)="resetFilters()"
+              >
+
+                Découvrir tous nos produits
+
+              </button>
+
+            </div>
+
+          }
+
+        </div>
+
+      </div>
+
+    }
+
+  </div>
+
+</section>

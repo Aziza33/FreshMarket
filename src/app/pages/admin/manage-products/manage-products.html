@@ -1,0 +1,704 @@
+<section class="manage-products">
+
+  <!-- EN-TETE -->
+
+  <div class="page-heading">
+
+    <div>
+
+      <span class="eyebrow">
+        Gestion du marché
+      </span>
+
+      <h1>Les produits</h1>
+
+      <p>
+        Gérez votre catalogue, vos stocks et vos promotions.
+      </p>
+
+    </div>
+
+    <a
+      routerLink="/admin/products/add"
+      class="primary-button"
+    >
+
+      <i class="bi bi-plus-lg"></i>
+
+      Ajouter un produit
+
+    </a>
+
+  </div>
+
+  <!-- NOTIFICATIONS -->
+
+  @if (success()) {
+
+    <div class="notification success" role="status">
+
+      <i class="bi bi-check-circle"></i>
+
+      <span>{{ success() }}</span>
+
+      <button
+        type="button"
+        (click)="clearMessages()"
+        aria-label="Fermer la notification"
+      >
+        <i class="bi bi-x-lg"></i>
+      </button>
+
+    </div>
+
+  }
+
+  @if (error()) {
+
+    <div class="notification error" role="alert">
+
+      <i class="bi bi-exclamation-circle"></i>
+
+      <span>{{ error() }}</span>
+
+      <button
+        type="button"
+        (click)="clearMessages()"
+        aria-label="Fermer la notification"
+      >
+        <i class="bi bi-x-lg"></i>
+      </button>
+
+    </div>
+
+  }
+
+  @if (loading()) {
+
+    <div class="loading-state">
+
+      <div
+        class="spinner-border"
+        role="status"
+        aria-label="Chargement"
+      ></div>
+
+      <p>Chargement du catalogue...</p>
+
+    </div>
+
+  } @else {
+
+    <!-- INDICATEURS -->
+
+    <div class="statistics-grid">
+
+      <article class="stat-card">
+
+        <i class="bi bi-box-seam"></i>
+
+        <div>
+          <strong>{{ totalProducts() }}</strong>
+          <span>Total produits</span>
+        </div>
+
+      </article>
+
+      <article class="stat-card">
+
+        <i class="bi bi-check-circle available-icon"></i>
+
+        <div>
+          <strong>{{ availableProducts() }}</strong>
+          <span>Disponibles</span>
+        </div>
+
+      </article>
+
+      <article class="stat-card">
+
+        <i class="bi bi-eye-slash"></i>
+
+        <div>
+          <strong>{{ unavailableProducts() }}</strong>
+          <span>Désactivés</span>
+        </div>
+
+      </article>
+
+      <article class="stat-card">
+
+        <i class="bi bi-exclamation-triangle warning-icon"></i>
+
+        <div>
+          <strong>{{ outOfStockProducts() }}</strong>
+          <span>Ruptures</span>
+        </div>
+
+      </article>
+
+    </div>
+
+    <!-- CATALOGUE -->
+
+    <div class="products-panel">
+
+      <!-- FILTRES -->
+
+      <div class="filters-bar">
+
+        <div class="search-wrapper">
+
+          <i class="bi bi-search"></i>
+
+          <input
+            type="search"
+            placeholder="Rechercher un produit..."
+            aria-label="Rechercher un produit"
+            [ngModel]="search()"
+            (ngModelChange)="updateSearch($event)"
+          />
+
+        </div>
+
+        <select
+          aria-label="Filtrer par catégorie"
+          [ngModel]="selectedCategory()"
+          (ngModelChange)="updateCategory($event)"
+        >
+
+          <option value="">
+            Toutes les catégories
+          </option>
+
+          @for (category of categories(); track category) {
+
+            <option [value]="category">
+              {{ category }}
+            </option>
+
+          }
+
+        </select>
+
+        <select
+          aria-label="Filtrer par statut"
+          [ngModel]="selectedStatus()"
+          (ngModelChange)="updateStatus($event)"
+        >
+
+          <option value="">Tous les statuts</option>
+          <option value="available">Disponible</option>
+          <option value="unavailable">Désactivé</option>
+          <option value="out-of-stock">Rupture de stock</option>
+          <option value="promotion">En promotion</option>
+          <option value="organic">Bio</option>
+
+        </select>
+
+        <button
+          type="button"
+          class="reset-button"
+          (click)="resetFilters()"
+          title="Réinitialiser les filtres"
+          aria-label="Réinitialiser les filtres"
+        >
+
+          <i class="bi bi-arrow-counterclockwise"></i>
+
+        </button>
+
+        <button
+          type="button"
+          class="reset-button"
+          (click)="loadProducts()"
+          title="Actualiser le catalogue"
+          aria-label="Actualiser le catalogue"
+          [disabled]="deleting() || updatingId() !== null"
+        >
+
+          <i class="bi bi-arrow-repeat"></i>
+
+        </button>
+
+      </div>
+
+      <!-- NOMBRE DE RESULTATS -->
+
+      <div class="results-bar">
+
+        <span>
+          <strong>{{ filteredProducts().length }}</strong>
+          produit(s)
+        </span>
+
+        <span>
+          Page {{ currentPage() }} sur {{ totalPages() }}
+        </span>
+
+      </div>
+
+      <!-- TABLEAU -->
+
+      <div class="table-responsive">
+
+        <table class="products-table">
+
+          <thead>
+
+            <tr>
+              <th>Produit</th>
+              <th>Catégorie</th>
+              <th>Prix</th>
+              <th>Stock</th>
+              <th>Statut</th>
+              <th>Activation</th>
+              <th>Actions</th>
+            </tr>
+
+          </thead>
+
+          <tbody>
+
+            @for (
+              product of paginatedProducts();
+              track product.id
+            ) {
+
+              <tr>
+
+                <!-- PRODUIT -->
+
+                <td>
+
+                  <div class="product-cell">
+
+                    <img
+                      [src]="product.image"
+                      [alt]="product.name"
+                      loading="lazy"
+                    />
+
+                    <div class="product-information">
+
+                      <strong>{{ product.name }}</strong>
+
+                      <span>{{ product.origin }}</span>
+
+                      @if (product.organic) {
+
+                        <span class="organic-label">
+
+                          <i class="bi bi-flower1"></i>
+
+                          Bio
+
+                        </span>
+
+                      }
+
+                    </div>
+
+                  </div>
+
+                </td>
+
+                <!-- CATEGORIE -->
+
+                <td>
+
+                  <span class="category-label">
+
+                    {{ product.category }}
+
+                  </span>
+
+                </td>
+
+                <!-- PRIX -->
+
+                <td>
+
+                  @if (
+                    product.onSale &&
+                    (product.discountPercentage ?? 0) > 0
+                  ) {
+
+                    <div class="price-cell">
+
+                      <span class="original-price">
+
+                        {{ product.price | currency:'EUR' }}
+
+                      </span>
+
+                      <strong class="promotion-price">
+
+                        {{ getDiscountedPrice(product)
+                          | currency:'EUR' }}
+
+                      </strong>
+
+                      <span class="discount-label">
+
+                        -{{ product.discountPercentage }} %
+
+                      </span>
+
+                    </div>
+
+                  } @else {
+
+                    <strong class="regular-price">
+
+                      {{ product.price | currency:'EUR' }}
+
+                    </strong>
+
+                  }
+
+                </td>
+
+                <!-- STOCK -->
+
+                <td>
+
+                  <span
+                    class="stock-value"
+                    [class.low-stock]="product.stock > 0 && product.stock <= 5"
+                    [class.no-stock]="product.stock <= 0"
+                  >
+
+                    {{ product.stock }}
+
+                  </span>
+
+                  <span class="stock-unit">
+
+                    {{ product.unit }}
+
+                  </span>
+
+                </td>
+
+                <!-- STATUT -->
+
+                <td>
+
+                  @if (product.stock <= 0) {
+
+                    <span class="status-label out-of-stock">
+
+                      <span class="status-dot"></span>
+
+                      Rupture
+
+                    </span>
+
+                  } @else if (!product.available) {
+
+                    <span class="status-label unavailable">
+
+                      <span class="status-dot"></span>
+
+                      Désactivé
+
+                    </span>
+
+                  } @else {
+
+                    <span class="status-label available">
+
+                      <span class="status-dot"></span>
+
+                      Disponible
+
+                    </span>
+
+                  }
+
+                </td>
+
+                <!-- ACTIVATION -->
+
+                <td>
+
+                  <button
+                    type="button"
+                    class="availability-switch"
+                    role="switch"
+                    [class.enabled]="product.available"
+                    [attr.aria-checked]="product.available"
+                    [attr.aria-label]="
+                      'Activation de ' + product.name
+                    "
+                    [disabled]="
+                      updatingId() !== null || deleting()
+                    "
+                    (click)="toggleAvailability(product)"
+                  >
+
+                    <span class="switch-thumb"></span>
+
+                  </button>
+
+                </td>
+
+                <!-- ACTIONS -->
+
+                <td>
+
+                  <div class="table-actions">
+
+                    <a
+                      [routerLink]="['/products', product.id]"
+                      class="action-button view-button"
+                      title="Voir le produit"
+                      [attr.aria-label]="'Voir ' + product.name"
+                    >
+
+                      <i class="bi bi-eye"></i>
+
+                    </a>
+
+                    <a
+                      [routerLink]="[
+                        '/admin/products/edit',
+                        product.id
+                      ]"
+                      class="action-button edit-button"
+                      title="Modifier le produit"
+                      [attr.aria-label]="
+                        'Modifier ' + product.name
+                      "
+                    >
+
+                      <i class="bi bi-pencil"></i>
+
+                    </a>
+
+                    <button
+                      type="button"
+                      class="action-button delete-button"
+                      title="Supprimer le produit"
+                      [attr.aria-label]="
+                        'Supprimer ' + product.name
+                      "
+                      [disabled]="
+                        deleting() || updatingId() !== null
+                      "
+                      (click)="openDeleteModal(product)"
+                    >
+
+                      <i class="bi bi-trash3"></i>
+
+                    </button>
+
+                  </div>
+
+                </td>
+
+              </tr>
+
+            } @empty {
+
+              <tr>
+
+                <td colspan="7">
+
+                  <div class="empty-state">
+
+                    <i class="bi bi-basket"></i>
+
+                    <h2>Aucun produit trouvé</h2>
+
+                    <p>
+                      Modifiez vos critères de recherche
+                      ou ajoutez un produit.
+                    </p>
+
+                    <button
+                      type="button"
+                      class="secondary-button"
+                      (click)="resetFilters()"
+                    >
+
+                      Réinitialiser les filtres
+
+                    </button>
+
+                  </div>
+
+                </td>
+
+              </tr>
+
+            }
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <!-- PAGINATION -->
+
+      @if (totalPages() > 1) {
+
+        <nav
+          class="pagination-bar"
+          aria-label="Pagination des produits"
+        >
+
+          <button
+            type="button"
+            [disabled]="currentPage() === 1"
+            (click)="goToPage(currentPage() - 1)"
+            aria-label="Page précédente"
+          >
+
+            <i class="bi bi-chevron-left"></i>
+
+          </button>
+
+          @for (page of pages(); track page) {
+
+            <button
+              type="button"
+              [class.active]="currentPage() === page"
+              [attr.aria-current]="
+                currentPage() === page ? 'page' : null
+              "
+              (click)="goToPage(page)"
+            >
+
+              {{ page }}
+
+            </button>
+
+          }
+
+          <button
+            type="button"
+            [disabled]="currentPage() === totalPages()"
+            (click)="goToPage(currentPage() + 1)"
+            aria-label="Page suivante"
+          >
+
+            <i class="bi bi-chevron-right"></i>
+
+          </button>
+
+        </nav>
+
+      }
+
+    </div>
+
+  }
+
+</section>
+
+<!-- CONFIRMATION DE SUPPRESSION -->
+
+@if (productToDelete(); as product) {
+
+  <div
+    class="modal-backdrop-custom"
+    (click)="closeDeleteModal()"
+    (keydown.escape)="closeDeleteModal()"
+  >
+
+    <div
+      class="delete-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="delete-title"
+      (click)="$event.stopPropagation()"
+    >
+
+      <div class="delete-modal-icon">
+
+        <i class="bi bi-trash3"></i>
+
+      </div>
+
+      <h2 id="delete-title">
+
+        Supprimer ce produit ?
+
+      </h2>
+
+      <p>
+
+        Vous êtes sur le point de supprimer définitivement
+        <strong>{{ product.name }}</strong>.
+
+      </p>
+
+      <div class="delete-product-preview">
+
+        <img
+          [src]="product.image"
+          [alt]="product.name"
+        />
+
+        <div>
+
+          <strong>{{ product.name }}</strong>
+
+          <span>{{ product.category }}</span>
+
+        </div>
+
+      </div>
+
+      <p class="delete-warning">
+
+        <i class="bi bi-exclamation-triangle"></i>
+
+        Cette action est irréversible.
+
+      </p>
+
+      <div class="modal-actions">
+
+        <button
+          type="button"
+          class="secondary-button"
+          [disabled]="deleting()"
+          (click)="closeDeleteModal()"
+        >
+
+          Annuler
+
+        </button>
+
+        <button
+          type="button"
+          class="danger-button"
+          [disabled]="deleting()"
+          (click)="confirmDelete()"
+        >
+
+          @if (deleting()) {
+
+            Suppression...
+
+          } @else {
+
+            <i class="bi bi-trash3"></i>
+
+            Supprimer
+
+          }
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+}

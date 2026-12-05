@@ -1,0 +1,172 @@
+<article class="product-card">
+
+  <!-- IMAGE -->
+
+  <div class="product-image-container">
+
+    <a
+      [routerLink]="['/products', product().id]"
+      class="product-image-link"
+    >
+
+      <img
+        [src]="product().image"
+        [alt]="product().name"
+        class="product-image"
+        loading="lazy"
+      />
+
+    </a>
+
+
+    <!-- BADGES -->
+
+    <div class="product-badges">
+
+      @if (product().organic) {
+
+        <span class="product-badge organic-badge">
+
+          <i class="bi bi-flower1" aria-hidden="true"></i>
+
+          Bio
+
+        </span>
+
+      }
+
+      @if (hasPromotion()) {
+
+        <span class="product-badge promotion-badge">
+
+          -{{ product().discountPercentage }} %
+
+        </span>
+
+      }
+
+    </div>
+
+
+    <!-- INDISPONIBILITE -->
+
+    @if (!canPurchase()) {
+
+      <div class="unavailable-overlay">
+
+        <span>
+
+          @if (!product().available) {
+
+            Indisponible
+
+          } @else {
+
+            Rupture de stock
+
+          }
+
+        </span>
+
+      </div>
+
+    }
+
+  </div>
+
+
+  <!-- INFORMATIONS -->
+
+  <div class="product-content">
+
+    <span class="product-category">
+
+      {{ product().category }}
+
+    </span>
+
+    <h3 class="product-name">
+
+      <a [routerLink]="['/products', product().id]">
+
+        {{ product().name }}
+
+      </a>
+
+    </h3>
+
+    <div class="product-origin">
+
+      <i class="bi bi-geo-alt" aria-hidden="true"></i>
+
+      {{ product().origin }}
+
+    </div>
+
+
+    <!-- PRIX ET ACHAT -->
+
+    <div class="product-bottom">
+
+      <div class="product-price-container">
+
+        <div class="original-price-container">
+
+          @if (hasPromotion()) {
+
+            <span class="original-price">
+
+              {{ product().price | currency:'EUR':'symbol':'1.2-2':'fr-FR' }}
+
+            </span>
+
+          }
+
+        </div>
+
+        <span
+          class="current-price"
+          [class.discounted-price]="hasPromotion()"
+        >
+
+          {{ discountedPrice() | currency:'EUR':'symbol':'1.2-2':'fr-FR' }}
+
+        </span>
+
+        <span class="product-unit">
+
+          {{ unitLabel() }}
+
+        </span>
+
+      </div>
+
+
+      <!-- BOUTON PANIER -->
+
+      <button
+        type="button"
+        class="add-to-cart-button"
+        [disabled]="!canPurchase()"
+        [attr.aria-label]="'Ajouter ' + product().name + ' au panier'"
+        [title]="canPurchase() ? 'Ajouter au panier' : 'Produit indisponible'"
+        (click)="handleAddToCart()"
+      >
+
+        @if (canPurchase()) {
+
+          <i class="bi bi-plus-lg" aria-hidden="true"></i>
+
+        } @else {
+
+          <i class="bi bi-slash-circle" aria-hidden="true"></i>
+
+        }
+
+      </button>
+
+    </div>
+
+  </div>
+
+</article>
