@@ -9,7 +9,7 @@
 
 > Le meilleur de la nature, chez vous.
 
-![FreshMarket](public/images/hero/market.png)
+![FreshMarket](public/images/hero/readme.png)
 
 ## 📖 Présentation
 
@@ -503,7 +503,7 @@ flowchart LR
 
 ## 👩‍💻 Auteur
 
-**Aziza Agourri — Concepteur Développeur Full Stack**
+**Aziza Aït Lahcen — Concepteur Développeur Full Stack**
 
 Projet entièrement conçu et développé individuellement dans le cadre de mon Mastère en informatique.
 
