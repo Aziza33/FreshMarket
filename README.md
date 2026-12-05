@@ -9,7 +9,7 @@
 
 > Le meilleur de la nature, chez vous.
 
-![FreshMarket](public/images/hero/market.png)
+![FreshMarket](public/images/hero/readme.png)
 
 ## 📖 Présentation
 
