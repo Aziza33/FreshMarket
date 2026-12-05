@@ -27,9 +27,8 @@ import {
 
 import { Product } from '../../models/product';
 
-import {
-  ProductService
-} from '../../services/product';
+import { ProductService } from '../../services/product';
+import { CartService } from '../../services/cart';
 
 import {
   hasPromotion,
@@ -58,7 +57,12 @@ export class ProductDetails implements OnInit {
   private readonly productService =
     inject(ProductService);
 
+  private readonly cartService =
+    inject(CartService);
+
   private readonly destroyRef = inject(DestroyRef);
+
+  // ETATS
 
   readonly product = signal<Product | null>(null);
 
@@ -67,6 +71,10 @@ export class ProductDetails implements OnInit {
   readonly error = signal('');
 
   readonly quantity = signal(1);
+
+  readonly cartMessage = signal('');
+
+  readonly cartSuccess = signal(false);
 
   // PROMOTION
 
@@ -116,17 +124,37 @@ export class ProductDetails implements OnInit {
 
   });
 
+  // QUANTITE DEJA DANS LE PANIER
+
+  readonly quantityInCart = computed(() => {
+
+    const product = this.product();
+
+    return product
+      ? this.cartService.getQuantity(product.id)
+      : 0;
+
+  });
+
   // QUANTITE MAXIMALE
 
   readonly maxQuantity = computed(() => {
 
     const product = this.product();
 
-    return product && canPurchase(product)
-      ? Math.floor(product.stock)
+    return product
+      ? this.cartService.getRemainingStock(product)
       : 0;
 
   });
+
+  // POSSIBILITE D'AJOUTER AU PANIER
+
+  readonly canAddToCart = computed(() =>
+    this.canPurchase() &&
+    this.quantity() > 0 &&
+    this.quantity() <= this.maxQuantity()
+  );
 
   // UNITE DE VENTE
 
@@ -140,6 +168,8 @@ export class ProductDetails implements OnInit {
 
   });
 
+  // INITIALISATION
+
   ngOnInit(): void {
 
     this.route.paramMap
@@ -148,12 +178,11 @@ export class ProductDetails implements OnInit {
         tap(() => {
 
           this.loading.set(true);
-
           this.error.set('');
-
           this.product.set(null);
-
           this.quantity.set(1);
+          this.cartMessage.set('');
+          this.cartSuccess.set(false);
 
         }),
 
@@ -215,6 +244,8 @@ export class ProductDetails implements OnInit {
 
       this.quantity.update(value => value + 1);
 
+      this.cartMessage.set('');
+
     }
 
   }
@@ -226,6 +257,43 @@ export class ProductDetails implements OnInit {
     if (this.quantity() > 1) {
 
       this.quantity.update(value => value - 1);
+
+      this.cartMessage.set('');
+
+    }
+
+  }
+
+  // AJOUTER AU PANIER
+
+  addToCart(): void {
+
+    const product = this.product();
+
+    if (!product) {
+      return;
+    }
+
+    const added = this.cartService.addToCart(
+      product,
+      this.quantity()
+    );
+
+    this.cartSuccess.set(added);
+
+    if (added) {
+
+      this.cartMessage.set(
+        'Votre produit a bien été ajouté au panier.'
+      );
+
+      this.quantity.set(1);
+
+    } else {
+
+      this.cartMessage.set(
+        'La quantité demandée dépasse le stock disponible.'
+      );
 
     }
 
