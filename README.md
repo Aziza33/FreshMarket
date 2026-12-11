@@ -503,7 +503,7 @@ flowchart LR
 
 ## 👩‍💻 Auteur
 
-**Aziza Aït Lahcen — Concepteur Développeur Full Stack**
+**Aziza Aït Lahcen — Conceptrice Développeuse Full Stack**
 
 Projet entièrement conçu et développé individuellement dans le cadre de mon Mastère en informatique.
 
